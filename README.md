@@ -1,6 +1,8 @@
 # Germanly — Hyper-Realistic Visual Memory Palace (`der · die · das`)
 
-A zero-dependency, full-screen interactive web application for mastering German nouns and grammatical genders (**der / die / das**) using the **Visual Memory Palace (Loci Method)** and **Interactive Story Mode**.
+**Live Demo:** [https://usmanjaved156.github.io/germanly/](https://usmanjaved156.github.io/germanly/)
+
+A zero-dependency, full-screen interactive web application for mastering German nouns and grammatical genders (**der / die / das**) using the **Visual Memory Palace (Loci Method)**, **Interactive Story Mode**, and **Spatial Grammar Lab**.
 
 ## Features
 - **22 Hyper-Realistic Real-World Rooms (502 Pixel-Verified Objects):**
