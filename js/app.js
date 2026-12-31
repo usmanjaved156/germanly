@@ -1011,7 +1011,8 @@
             cls = `s-word is-noun-${art}`;
           } else {
             const pos = window.GermanlyStories.getWordPos(tok);
-            if (pos === 'adj') cls = 's-word is-adj';
+            if (pos === 'verb') cls = 's-word is-verb';
+            else if (pos === 'adj') cls = 's-word is-adj';
             else if (pos === 'adv') cls = 's-word is-adv';
           }
           return `<span class="${cls}" data-token="${tok.replace(/"/g, '&quot;')}">${tok}</span>`;

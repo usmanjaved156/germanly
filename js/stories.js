@@ -1,14 +1,13 @@
 /* ==========================================================================
    Germanly — Phase 2: Interactive Story Mode (Zero Dependencies)
-   - Engaging German mini-stories for every room (all 22 rooms!)
-   - Click ANY word -> instant English + Roman Urdu + audio + Spotlight jump
-   - Click/highlight ANY sentence -> full English + Roman Urdu translation +
-     Listen + compact inline temporary Record/Play
-   - Full Story Read-Aloud with live sentence-by-sentence highlight
+   - 100% Noun Coverage across ALL 22 rooms (every single object in every room!)
+   - Rich conversational German Verbs, Adjectives & Adverbs color-highlighted
+   - Click ANY word -> instant German audio + English + Roman Urdu + Spotlight
+   - Click ANY sentence -> live room spotlight + full audio + translation
    ========================================================================== */
 (function () {
-  // Core A1/A2 word-level mini-dictionary: [english, romanUrdu, partOfSpeech]
-  // POS tags: 'adj' (Adjective), 'adv' (Adverb), 'verb', 'prep', 'art', 'conj'
+  // Core A1/A2 word-level dictionary: [english, romanUrdu, partOfSpeech]
+  // POS tags: 'adj' (Adjective), 'adv' (Adverb), 'verb' (Verb), 'prep', 'art', 'conj', 'pron'
   const COMMON_DICT = {
     der: ['the (masculine)', 'yeh / woh (der)', 'art'],
     die: ['the (feminine / plural)', 'yeh / woh (die)', 'art'],
@@ -20,8 +19,11 @@
     einen: ['a / an (masc. acc.)', 'ek', 'art'],
     einem: ['a / an (dative)', 'ek', 'art'],
     einer: ['a / an (fem. dative)', 'ek', 'art'],
+    diesen: ['this', 'is', 'art'],
+    diesem: ['this (dative)', 'is', 'art'],
     im: ['in the', 'ke andar / mein', 'prep'],
     am: ['at the / on the', 'par / ke paas', 'prep'],
+    zum: ['to the', 'ke liye / aakhir mein', 'prep'],
     auf: ['on / onto', 'ke upar', 'prep'],
     neben: ['next to / beside', 'ke barabar', 'prep'],
     unter: ['under', 'ke neeche', 'prep'],
@@ -33,11 +35,16 @@
     mit: ['with', 'ke sath', 'prep'],
     für: ['for', 'ke liye', 'prep'],
     von: ['from / of', 'se / ka', 'prep'],
+    zu: ['to', 'ko / ke sath', 'prep'],
+    durch: ['through', 'ke zariye / mein se', 'prep'],
     und: ['and', 'aur', 'conj'],
+    sowie: ['as well as', 'aur saath hi', 'conj'],
     aber: ['but', 'lekin', 'conj'],
     oder: ['or', 'ya', 'conj'],
+    denn: ['because', 'kyunki', 'conj'],
     während: ['while', 'jabke', 'conj'],
-    // Adverbs (Amber highlight!)
+    wofür: ['what for', 'kis cheez ke liye', 'conj'],
+    // Conversational Adverbs (Amber highlight!)
     auch: ['also / too', 'bhi', 'adv'],
     hier: ['here', 'yahan', 'adv'],
     dort: ['there', 'wahan', 'adv'],
@@ -58,12 +65,36 @@
     unten: ['down / below', 'neeche', 'adv'],
     vorn: ['in front', 'aage', 'adv'],
     direkt: ['directly / right', 'bilkul', 'adv'],
+    daneben: ['next to it', 'us ke barabar', 'adv'],
     plötzlich: ['suddenly', 'achanak', 'adv'],
     später: ['later', 'baad mein', 'adv'],
+    zuerst: ['first', 'sabse pehle', 'adv'],
+    sofort: ['immediately / right away', 'foran', 'adv'],
+    endlich: ['finally', 'aakhir-kaar', 'adv'],
+    eigentlich: ['actually', 'asal mein', 'adv'],
+    normalerweise: ['normally', 'aam taur par', 'adv'],
+    übrigens: ['by the way', 'waise', 'adv'],
+    natürlich: ['of course', 'beshak', 'adv'],
+    manchmal: ['sometimes', 'kabhi kabhi', 'adv'],
+    sogar: ['even', 'yahan tak ke', 'adv'],
+    wirklich: ['really', 'waqai', 'adv'],
+    einfach: ['simply / just', 'bas / aasani se', 'adv'],
+    zusammen: ['together', 'saath mil kar', 'adv'],
+    einmal: ['once', 'ek baar', 'adv'],
+    genau: ['closely / exactly', 'ghaur se / bilkul', 'adv'],
+    kurz: ['briefly', 'thori der', 'adv'],
+    noch: ['still / once more', 'abhi / aur', 'adv'],
+    nicht: ['not', 'nahi', 'adv'],
+    hin: ['there / towards', 'udhar', 'adv'],
+    aufmerksam: ['attentively', 'tawajjoh se', 'adv'],
     entspannt: ['relaxedly', 'pursukoon andaaz mein', 'adv'],
     ruhig: ['calmly / quietly', 'sukoon se', 'adv'],
     friedlich: ['peacefully', 'sukoon se', 'adv'],
-    // Verbs
+    leise: ['quietly / softly', 'aahista se', 'adv'],
+    ordentlich: ['neatly / tidily', 'tarteeb se', 'adv'],
+    lächelnd: ['smilingly', 'muskurate hue', 'adv'],
+    neugierig: ['curiously', 'dilchaspi se', 'adv'],
+    // Conversational Verbs (Teal highlight!)
     ist: ['is', 'hai', 'verb'],
     sind: ['are', 'hain', 'verb'],
     hat: ['has', 'ke paas hai', 'verb'],
@@ -86,6 +117,7 @@
     spielt: ['plays', 'khelta hai', 'verb'],
     arbeitet: ['works', 'kaam karta hai', 'verb'],
     lächelt: ['smiles', 'muskurata hai', 'verb'],
+    lacht: ['laughs', 'hansta hai', 'verb'],
     schaut: ['looks', 'dekhta hai', 'verb'],
     kommt: ['comes', 'aata hai', 'verb'],
     geht: ['goes', 'jaata hai', 'verb'],
@@ -102,6 +134,42 @@
     besucht: ['visits', 'sair karta hai', 'verb'],
     sieht: ['sees', 'dekhta hai', 'verb'],
     gehören: ['belong', 'taalluq rakhte hain', 'verb'],
+    nimmt: ['takes', 'leta hai', 'verb'],
+    bemerkt: ['notices', 'ghaur karta hai', 'verb'],
+    zeigt: ['points / shows', 'ishara karta hai', 'verb'],
+    braucht: ['needs', 'zaroorat hoti hai', 'verb'],
+    entdeckt: ['discovers', 'dhoondh nikalta hai', 'verb'],
+    vergleicht: ['compares', 'muqabla karta hai', 'verb'],
+    sucht: ['searches for', 'talaash karta hai', 'verb'],
+    findet: ['finds', 'dhoondh leta hai', 'verb'],
+    erklärt: ['explains', 'samjhata hai', 'verb'],
+    benutzt: ['uses', 'istemaal karta hai', 'verb'],
+    darf: ['may / is allowed to', 'ijazat hai', 'verb'],
+    vergessen: ['forget', 'bhoolna', 'verb'],
+    machen: ['make', 'banate hain', 'verb'],
+    macht: ['makes', 'banata hai', 'verb'],
+    bringt: ['brings', 'laata hai', 'verb'],
+    räumt: ['tidies up', 'samait-ta hai', 'verb'],
+    prüft: ['checks', 'check karta hai', 'verb'],
+    freut: ['is happy / rejoices', 'khush hota hai', 'verb'],
+    öffnet: ['opens', 'kholta hai', 'verb'],
+    schließt: ['closes', 'band karta hai', 'verb'],
+    begrüßt: ['greets', 'khush-aamdeed kehta hai', 'verb'],
+    bestellt: ['orders', 'order karta hai', 'verb'],
+    probiert: ['tries / tastes', 'chakhta / aazmata hai', 'verb'],
+    erzählt: ['tells / chats', 'sunata hai', 'verb'],
+    hört: ['hears / listens', 'sunta hai', 'verb'],
+    plant: ['plans', 'plan banata hai', 'verb'],
+    zeichnet: ['draws / sketches', 'banata hai', 'verb'],
+    schreibt: ['writes', 'likhta hai', 'verb'],
+    versteckt: ['hides', 'chhupata hai', 'verb'],
+    träumt: ['dreams', 'khwaab dekhta hai', 'verb'],
+    beobachtet: ['watches / observes', 'dekhta rehta hai', 'verb'],
+    packt: ['packs', 'pack karta hai', 'verb'],
+    stellt: ['places (upright)', 'rakhta hai', 'verb'],
+    legt: ['lays / puts down', 'rakhta hai', 'verb'],
+    zieht: ['pulls / wears', 'kheencht / pehenta hai', 'verb'],
+    weht: ['blows / sways', 'lehra raha hai', 'verb'],
     // Adjectives (Purple highlight!)
     freundlich: ['friendly', 'dostana', 'adj'],
     freundliche: ['friendly', 'dostana', 'adj'],
@@ -159,8 +227,21 @@
     weichen: ['soft', 'naram', 'adj'],
     sauber: ['clean', 'saaf', 'adj'],
     lecker: ['delicious', 'mazedaar', 'adj'],
+    besonderen: ['special', 'khaas', 'adj'],
+    lebendig: ['lively', 'zinda-dil', 'adj'],
+    ruhige: ['quiet / peaceful', 'pur-sukoon', 'adj'],
+    sanften: ['gentle / soft', 'halki / naram', 'adj'],
+    hohen: ['tall', 'ooncha', 'adj'],
+    hölzernen: ['wooden', 'lakri ka', 'adj'],
+    // Pronouns
+    man: ['one / you (general)', 'insaan / koi bhi', 'pron'],
+    sich: ['oneself', 'khud ko', 'pron'],
+    er: ['he', 'woh', 'pron'],
+    sie: ['she / they', 'woh', 'pron'],
+    es: ['it', 'woh', 'pron'],
     alles: ['everything', 'sab kuch', 'pron'],
     jeder: ['every', 'har', 'pron'],
+    jeden: ['every', 'har', 'pron'],
     seinen: ['his', 'apna', 'pron'],
     seinem: ['his', 'apne', 'pron'],
     ihren: ['her', 'apni', 'pron'],
@@ -168,119 +249,134 @@
     ihm: ['him', 'us ke', 'pron'],
   };
 
-  // Bespoke flagship stories for key rooms
+  // Bespoke 100%-coverage conversational stories for flagship rooms (EVERY noun included!)
   const CUSTOM_STORIES = {
     'der-01': {
       title: 'Ein sonniger Morgen beim König',
-      subtitle: 'Follow the King through his sunlit living room & balcony — every blue noun is masculine (der)!',
+      subtitle: 'All 26 DER nouns + conversational verbs, adjectives & adverbs in one lively morning story!',
       sentences: [
         {
-          de: 'Heute Morgen sitzt der König ganz entspannt auf dem Stuhl am Tisch.',
-          en: 'This morning the king is sitting very relaxed on the chair at the table.',
-          ur: 'Aaj subah badshah mez ke paas kursi par bilkul pursukoon baitha hai.',
+          de: 'Heute Morgen nimmt sich der König endlich Zeit, sitzt ganz entspannt auf dem Stuhl am Tisch und plant seinen Tag.',
+          en: 'This morning the king finally takes time, sits very relaxed on the chair at the table, and plans his day.',
+          ur: 'Aaj subah badshah aakhir-kaar waqt nikalta hai, mez ke paas kursi par bilkul pursukoon baitha hai aur apna din plan karta hai.',
         },
         {
-          de: 'Vor ihm stehen der heiße Kaffee, der rote Apfel und der offene Laptop.',
-          en: 'In front of him stand the hot coffee, the red apple, and the open laptop.',
-          ur: 'Us ke saamne garam coffee, laal seb, aur khula hua laptop pare hain.',
+          de: 'Er trinkt genüsslich den heißen Kaffee, probiert den roten Apfel und öffnet den modernen Laptop.',
+          en: 'He happily drinks the hot coffee, tries the red apple, and opens the modern laptop.',
+          ur: 'Woh maze se garam coffee peeta hai, laal seb chakhta hai aur jadeed laptop kholta hai.',
         },
         {
-          de: 'Direkt neben dem Teller liegen der Kugelschreiber, der goldene Schlüssel und der Löffel.',
-          en: 'Right next to the plate lie the ballpoint pen, the golden key, and the spoon.',
-          ur: 'Plate ke bilkul barabar pen, sunehri chaabi, aur chammach pare hain.',
+          de: 'Direkt neben dem Teller sucht er kurz den Kugelschreiber, findet sofort den goldenen Schlüssel und legt den Löffel ordentlich daneben.',
+          en: 'Right next to the plate he briefly looks for the ballpoint pen, immediately finds the golden key, and neatly places the spoon beside it.',
+          ur: 'Plate ke bilkul barabar woh thori der pen dhoondhta hai, foran sunehri chaabi pa leta hai aur chammach tarteeb se barabar rakhta hai.',
         },
         {
-          de: 'Links an der Wand hängen der Spiegel, der blaue Mantel und der Hut.',
-          en: 'On the left wall hang the mirror, the blue coat, and the hat.',
-          ur: 'Baayein deewar par aaina, neela coat, aur topi latke hue hain.',
+          de: 'Links an der Wand prüft er im Spiegel sein Lächeln, während der blaue Mantel und der Hut ordentlich hängen.',
+          en: 'On the left wall he checks his smile in the mirror while the blue coat and the hat hang neatly.',
+          ur: 'Baayein deewar par woh aaine mein apni muskurahat check karta hai, jabke neela coat aur topi tarteeb se latke hue hain.',
         },
         {
-          de: 'Unten auf dem Boden warten der Rucksack, der Regenschirm und der blaue Schuh.',
-          en: 'Down on the floor wait the backpack, the umbrella, and the blue shoe.',
-          ur: 'Neeche farsh par backpack, chatri, aur neela joota pare hain.',
+          de: 'Unten auf dem Boden packt er schon den Rucksack, stellt den praktischen Regenschirm bereit und zieht später den blauen Schuh an.',
+          en: 'Down on the floor he already packs the backpack, sets the practical umbrella ready, and puts on the blue shoe later.',
+          ur: 'Neeche farsh par woh pehle hi backpack pack karta hai, kaam ki chhatri tayyar rakhta hai aur baad mein neela joota pehenta hai.',
         },
         {
-          de: 'Auf dem Teppich ruht der freundliche Hund neben dem Ball, und draußen auf dem Balkon singt der blaue Vogel vor dem Baum unter dem hellen Himmel.',
-          en: 'On the rug rests the friendly dog next to the ball, and outside on the balcony the blue bird sings in front of the tree under the bright sky.',
-          ur: 'Qaleen par dostana kutta ball ke paas aaram kar raha hai, aur bahar balcony par neela parinda darakht ke saamne roshan aasmaan ke neeche ga raha hai.',
+          de: 'Auf dem weichen Teppich beobachtet der freundliche Hund neugierig den Ball und wartet geduldig auf ein Spiel.',
+          en: 'On the soft rug the friendly dog curiously watches the ball and waits patiently for a game.',
+          ur: 'Naram qaleen par dostana kutta dilchaspi se ball ko dekhta hai aur khelne ka intezaar karta hai.',
+        },
+        {
+          de: 'Rechts neben dem hohen Schrank weht der weiße Vorhang leise im Wind, und draußen auf dem Balkon singt der blaue Vogel vor dem Baum unter dem hellen Himmel.',
+          en: 'Right next to the tall cabinet the white curtain sways softly in the breeze, and outside on the balcony the blue bird sings in front of the tree under the bright sky.',
+          ur: 'Daayein taraf oonchi almari ke paas safed parda hawa mein aahista lehra raha hai, aur bahar balcony par neela parinda darakht ke saamne roshan aasmaan ke neeche ga raha hai.',
         },
       ],
     },
     'die-01': {
       title: 'Goldene Stunde im Café der Königin',
-      subtitle: 'Step into the warm sunlit café — every rose noun is feminine (die)!',
+      subtitle: 'All 22 DIE nouns + conversational verbs, adjectives & adverbs in one warm café story!',
       sentences: [
         {
-          de: 'Die Königin lächelt freundlich im warmen Café unter der hellen Lampe.',
-          en: 'The queen smiles warmly in the cozy café under the bright lamp.',
-          ur: 'Malika roshan lamp ke neeche garam café mein dostana muskurati hai.',
+          de: 'Die Königin öffnet lächelnd die Tür, begrüßt ihre Freunde und setzt sich unter die warme Lampe.',
+          en: 'The queen opens the door smilingly, greets her friends, and sits down under the warm lamp.',
+          ur: 'Malika muskurate hue darwaza kholti hai, apne doston ko khush-aamdeed kehti hai aur garam lamp ke neeche baith jati hai.',
         },
         {
-          de: 'An der Wand links hängt die goldene Uhr, und neben dem Stuhl steht die rosa Tasche.',
-          en: 'On the left wall hangs the golden clock, and next to the chair stands the rose handbag.',
-          ur: 'Baayein deewar par sunehri ghari latki hai, aur kursi ke paas gulaabi handbag para hai.',
+          de: 'Zuerst schaut sie kurz auf die goldene Uhr an der Wand und stellt die rosa Tasche sicher neben sich.',
+          en: 'First she briefly checks the golden clock on the wall and sets the rose handbag safely beside her.',
+          ur: 'Sabse pehle woh deewar par sunehri ghari dekhti hai aur gulaabi handbag apne paas mehfooz rakhti hai.',
         },
         {
-          de: 'Auf dem Tisch warten die Tasse, die Zeitung, die klare Flasche und die rote Blume.',
-          en: 'On the table wait the cup, the newspaper, the clear bottle, and the red flower.',
-          ur: 'Mez par pyali, akhbaar, saaf botal, aur laal phool rakhe hain.',
+          de: 'Auf dem Tisch bestellt sie eine heiße Tasse Tee, liest aufmerksam die Zeitung und bewundert die rote Blume neben der klaren Flasche.',
+          en: 'At the table she orders a hot cup of tea, reads the newspaper attentively, and admires the red flower next to the clear bottle.',
+          ur: 'Mez par woh garam chai ki pyali order karti hai, tawajjoh se akhbaar parhti hai aur saaf botal ke paas laal phool ki tareef karti hai.',
         },
         {
-          de: 'Die Königin genießt die frische Torte mit der Gabel, während die Kerze ruhig leuchtet.',
-          en: 'The queen enjoys the fresh layer cake with the fork while the candle glows calmly.',
-          ur: 'Malika kaante ke sath taaza cake ka maza leti hai, jabke mombatti sukoon se jal rahi hai.',
+          de: 'Dann probiert die Königin begeistert die frische Torte mit der Gabel, während die Kerze ruhig leuchtet.',
+          en: 'Then the queen enthusiastically tastes the fresh layer cake with the fork while the candle glows calmly.',
+          ur: 'Phir Malika shauq se kaante ke sath taaza cake chakhti hai, jabke mombatti sukoon se jal rahi hai.',
         },
         {
-          de: 'In der Schüssel liegen die Banane und die Orange, und vorn liegt die Brille.',
-          en: 'In the bowl lie the banana and the orange, and in front lie the glasses.',
-          ur: 'Pyale mein kela aur maalta pare hain, aur aage ainak rakhi hai.',
+          de: 'In der Schüssel entdeckt sie die süße Banane und die saftige Orange, und vorn findet sie sofort ihre Brille wieder.',
+          en: 'In the bowl she discovers the sweet banana and the juicy orange, and in front she immediately finds her glasses again.',
+          ur: 'Pyale mein woh meetha kela aur rasdar maalta dekhti hai, aur aage use foran apni ainak mil jati hai.',
         },
         {
-          de: 'Auf der Bank schläft die Katze, draußen scheint die Sonne hinter der Wolke, und in der Küche wartet die Kanne.',
-          en: 'On the bench sleeps the cat, outside the sun shines behind the cloud, and in the kitchen waits the teapot.',
-          ur: 'Bench par billi so rahi hai, bahar baadal ke peeche sooraj chamak raha hai, aur kitchen mein chai-daan rakha hai.',
+          de: 'Auf der Bank schläft die ruhige Katze friedlich, draußen scheint die Sonne hinter der Wolke, und in der Küche wartet schon die Kanne.',
+          en: 'On the bench the calm cat sleeps peacefully, outside the sun shines behind the cloud, and in the kitchen the teapot is already waiting.',
+          ur: 'Bench par khaamosh billi sukoon se so rahi hai, bahar baadal ke peeche sooraj chamak raha hai, aur kitchen mein chai-daan pehle se tayyar hai.',
         },
       ],
     },
     'das-01': {
       title: 'Ein kreativer Nachmittag im Studio',
-      subtitle: 'Explore the bright Scandinavian studio — every emerald noun is neuter (das)!',
+      subtitle: 'All 20 DAS nouns + conversational verbs, adjectives & adverbs in one lively studio story!',
       sentences: [
         {
-          de: 'Das Kind sitzt ruhig im hellen Zimmer und liest ein spannendes Buch.',
-          en: 'The child sits quietly in the bright room and reads an exciting book.',
-          ur: 'Bacha roshan kamre mein sukoon se baitha hai aur ek dilchasp kitaab parh raha hai.',
+          de: 'Heute Nachmittag sitzt das Kind ganz ruhig im hellen Zimmer, öffnet ein spannendes Buch und liest aufmerksam.',
+          en: 'This afternoon the child sits very quietly in the bright room, opens an exciting book, and reads attentively.',
+          ur: 'Aaj dopehr bacha roshan kamre mein bilkul sukoon se baitha hai, ek dilchasp kitaab kholta hai aur tawajjoh se parhta hai.',
         },
         {
-          de: 'Links neben dem Buch liegen das Heft, das Handy und das moderne Tablet.',
-          en: 'Left of the book lie the notebook, the mobile phone, and the modern tablet.',
-          ur: 'Kitaab ke baayein taraf copy, mobile, aur jadeed tablet pare hain.',
+          de: 'Daneben schreibt es Ideen ins Heft, prüft kurz eine Nachricht auf dem Handy und zeichnet später auf dem modernen Tablet.',
+          en: 'Beside it, the child writes ideas in the notebook, briefly checks a message on the phone, and draws later on the modern tablet.',
+          ur: 'Barabar mein woh copy mein ideas likhta hai, mobile par ek message check karta hai aur baad mein jadeed tablet par drawing banata hai.',
         },
         {
-          de: 'Rechts stehen das Glas Wasser und das frische Brot auf dem Brett neben dem Messer.',
-          en: 'On the right stand the glass of water and the fresh bread on the board next to the knife.',
-          ur: 'Daayein taraf paani ka glass aur taaza roti takhte par chhuri ke paas rakhi hai.',
+          de: 'Zwischendurch trinkt das Kind aus dem Glas, schneidet das frische Brot auf dem Brett und legt das Messer vorsichtig zurück.',
+          en: 'In between, the child drinks from the glass, slices the fresh bread on the board, and carefully puts the knife back.',
+          ur: 'Darmiyan mein bacha glass se paani peeta hai, takhte par taaza roti kaat-ta hai aur chhuri ehtiyat se wapas rakhta hai.',
         },
         {
-          de: 'Hinter dem grünen Sofa steht das gemütliche Bett mit dem weichen Kissen.',
-          en: 'Behind the green sofa stands the cozy bed with the soft pillow.',
-          ur: 'Sabz sofe ke peeche naram takiye ke sath aaramdeh bistar hai.',
+          de: 'Hinter dem grünen Sofa wartet das gemütliche Bett mit dem weichen Kissen für eine kurze Pause.',
+          en: 'Behind the green sofa waits the cozy bed with the soft pillow for a short break.',
+          ur: 'Sabz sofe ke peeche chhoti si break ke liye naram takiye ke sath aaramdeh bistar tayyar hai.',
         },
         {
-          de: 'Über dem Bett hängen das schöne Bild und das Regal, und am Boden liegen das Auto und das Geschenk.',
-          en: 'Above the bed hang the lovely painting and the shelf, and on the floor lie the car and the gift.',
-          ur: 'Bistar ke upar khoobsurat tasveer aur shelf hain, aur farsh par gaari aur tohfa pare hain.',
+          de: 'Über dem Bett hängen das schöne Bild und das Regal, während unten das kleine Auto neben dem bunten Geschenk liegt.',
+          en: 'Above the bed hang the lovely painting and the shelf, while down below the little car lies next to the colorful gift.',
+          ur: 'Bistar ke upar khoobsurat tasveer aur shelf latke hain, jabke neeche choti gaari rangeen tohfe ke barabar pari hai.',
         },
         {
-          de: 'Am großen Fenster parkt das grüne Fahrrad direkt neben dem klassischen Klavier.',
-          en: 'By the big window parks the green bicycle right next to the classic piano.',
-          ur: 'Bari khirki ke paas sabz cycle classic piano ke bilkul barabar khari hai.',
+          de: 'Am großen Fenster träumt das Kind von einer Tour mit dem grünen Fahrrad und spielt zum Schluss noch fröhlich auf dem klassischen Klavier.',
+          en: 'By the big window the child dreams of a ride on the green bicycle and finally plays happily on the classic piano.',
+          ur: 'Bari khirki ke paas bacha sabz cycle par sair ka khwaab dekhta hai aur aakhir mein classic piano par khushi se dhun bajata hai.',
         },
       ],
     },
   };
 
-  // Generates a natural, engaging 5-sentence German story for ANY of the 22 rooms
+  function acc(n) {
+    return `${n.article === 'der' ? 'den' : n.article} ${n.word}`;
+  }
+  function dat(n) {
+    return `${n.article === 'die' ? 'der' : 'dem'} ${n.word}`;
+  }
+  function nom(n) {
+    return `${n.article} ${n.word}`;
+  }
+
+  // Generates a rich, varied, conversational story covering 100% of EVERY noun in ANY of the 22 rooms!
   function buildStoryForRoom(room) {
     if (CUSTOM_STORIES[room.id]) {
       return CUSTOM_STORIES[room.id];
@@ -288,54 +384,95 @@
 
     const nouns = room.nouns;
     const g = room.gender;
-    const hero = g === 'der' ? 'Der König' : g === 'die' ? 'Die Königin' : 'Das Kind';
-    const heroEn = g === 'der' ? 'The king' : g === 'die' ? 'The queen' : 'The child';
+    const hero = g === 'der' ? 'der König' : g === 'die' ? 'die Königin' : 'das Kind';
+    const heroCap = hero[0].toUpperCase() + hero.slice(1);
+    const heroEn = g === 'der' ? 'the king' : g === 'die' ? 'the queen' : 'the child';
     const heroUr = g === 'der' ? 'Badshah' : g === 'die' ? 'Malika' : 'Bacha';
 
-    // Pick up to 12 nouns in groups of 3 to weave into natural sentences
-    const picks = nouns.slice(0, 12);
-    const sentences = [];
+    const sentences = [
+      {
+        de: `Heute nimmt sich ${hero} endlich Zeit und besucht neugierig diesen besonderen Ort: ${room.shortTitle}.`,
+        en: `Today ${heroEn} finally takes time and curiously visits this special place: ${room.shortTitle}.`,
+        ur: `Aaj ${heroUr} aakhir-kaar waqt nikalta hai aur dilchaspi se is khaas jagah (${room.shortTitle}) ki sair karta hai.`,
+      },
+    ];
 
-    sentences.push({
-      de: `Heute besucht ${hero.toLowerCase()} diesen schönen Ort: ${room.shortTitle}.`,
-      en: `Today ${heroEn.toLowerCase()} visits this lovely place: ${room.shortTitle}.`,
-      ur: `Aaj ${heroUr.toLowerCase()} is khoobsurat jagah (${room.shortTitle}) ki sair kar raha hai.`,
-    });
+    // Varied conversational story beats with rich everyday German verbs & adverbs
+    const beats = [
+      (a, b, c) => ({
+        de: `Zuerst bemerkt ${hero} sofort ${acc(a)} und zeigt lächelnd auf ${acc(b)} sowie ${acc(c)}.`,
+        en: `First ${heroEn} immediately notices the ${a.english.toLowerCase()} and points smilingly at the ${b.english.toLowerCase()} as well as the ${c.english.toLowerCase()}.`,
+        ur: `Sabse pehle ${heroUr} foran ${a.urdu} par ghaur karta hai aur muskurate hue ${b.urdu} aur ${c.urdu} ki taraf ishara karta hai.`,
+      }),
+      (a, b, c) => ({
+        de: `Eigentlich braucht man hier jeden Tag ${acc(a)}, während ${nom(b)} und ${nom(c)} direkt daneben warten.`,
+        en: `Actually, you need the ${a.english.toLowerCase()} here every day, while the ${b.english.toLowerCase()} and the ${c.english.toLowerCase()} wait right beside it.`,
+        ur: `Asal mein yahan rozana ${a.urdu} ki zaroorat hoti hai, jabke ${b.urdu} aur ${c.urdu} bilkul barabar intezaar kar rahe hain.`,
+      }),
+      (a, b, c) => ({
+        de: `Plötzlich entdeckt ${hero} ${acc(a)} und vergleicht ${acc(b)} aufmerksam mit ${dat(c)}.`,
+        en: `Suddenly ${heroEn} discovers the ${a.english.toLowerCase()} and carefully compares the ${b.english.toLowerCase()} with the ${c.english.toLowerCase()}.`,
+        ur: `Achanak ${heroUr} ${a.urdu} ko dhoondh nikalta hai aur tawajjoh se ${b.urdu} ka muqabla ${c.urdu} se karta hai.`,
+      }),
+      (a, b, c) => ({
+        de: `Übrigens erklärt ${hero} einem Freund gerne, wofür man ${acc(a)}, ${acc(b)} und ${acc(c)} im Alltag benutzt.`,
+        en: `By the way, ${heroEn} gladly explains to a friend what the ${a.english.toLowerCase()}, the ${b.english.toLowerCase()}, and the ${c.english.toLowerCase()} are used for in daily life.`,
+        ur: `Waise, ${heroUr} ek dost ko shauq se samjhata hai ke rozmarra mein ${a.urdu}, ${b.urdu}, aur ${c.urdu} kis kaam aate hain.`,
+      }),
+      (a, b, c) => ({
+        de: `Später schaut ${hero} noch einmal genau hin, sucht kurz ${acc(a)} und findet sofort ${acc(b)} und ${acc(c)}.`,
+        en: `Later ${heroEn} looks closely once more, briefly searches for the ${a.english.toLowerCase()}, and immediately finds the ${b.english.toLowerCase()} and the ${c.english.toLowerCase()}.`,
+        ur: `Baad mein ${heroUr} ek baar phir ghaur se dekhta hai, thori der ${a.urdu} talaash karta hai aur foran ${b.urdu} aur ${c.urdu} pa leta hai.`,
+      }),
+      (a, b, c) => ({
+        de: `Natürlich darf man ${acc(a)} nicht vergessen, denn auch ${nom(b)} und ${nom(c)} machen diesen Raum wirklich lebendig.`,
+        en: `Of course you must not forget the ${a.english.toLowerCase()}, because the ${b.english.toLowerCase()} and the ${c.english.toLowerCase()} also make this room truly lively.`,
+        ur: `Beshak ${a.urdu} ko nahi bhoolna chahiye, kyunki ${b.urdu} aur ${c.urdu} bhi is jagah ko waqai zinda-dil banate hain.`,
+      }),
+      (a, b, c) => ({
+        de: `Normalerweise gehören ${nom(a)}, ${nom(b)} und ${nom(c)} einfach zusammen und erzählen ihre eigene kleine Geschichte.`,
+        en: `Normally the ${a.english.toLowerCase()}, the ${b.english.toLowerCase()}, and the ${c.english.toLowerCase()} simply belong together and tell their own little story.`,
+        ur: `Aam taur par ${a.urdu}, ${b.urdu}, aur ${c.urdu} saath mil kar rehte hain aur apni chhoti si kahani sunate hain.`,
+      }),
+      (a, b, c) => ({
+        de: `Manchmal bringt ${hero} sogar ${acc(a)} mit und genießt die ruhige Zeit neben ${dat(b)} und ${dat(c)}.`,
+        en: `Sometimes ${heroEn} even brings along the ${a.english.toLowerCase()} and enjoys the quiet time next to the ${b.english.toLowerCase()} and the ${c.english.toLowerCase()}.`,
+        ur: `Kabhi kabhi ${heroUr} ${a.urdu} bhi saath le aata hai aur ${b.urdu} aur ${c.urdu} ke paas pur-sukoon waqt ka maza leta hai.`,
+      }),
+      (a, b, c) => ({
+        de: `Zum Schluss prüft ${hero} noch kurz ${acc(a)}, ${acc(b)} und ${acc(c)} und freut sich sehr über den schönen Besuch.`,
+        en: `Finally ${heroEn} briefly checks the ${a.english.toLowerCase()}, the ${b.english.toLowerCase()}, and the ${c.english.toLowerCase()} and is very happy about the lovely visit.`,
+        ur: `Aakhir mein ${heroUr} thori der ${a.urdu}, ${b.urdu}, aur ${c.urdu} check karta hai aur is khoobsurat sair se bohat khush hota hai.`,
+      }),
+    ];
 
-    for (let i = 0; i < picks.length; i += 3) {
-      const chunk = picks.slice(i, i + 3);
+    // Cover 100% of ALL room nouns (zero left behind!)
+    let beatIdx = 0;
+    for (let i = 0; i < nouns.length; i += 3) {
+      const chunk = nouns.slice(i, i + 3);
       if (chunk.length === 3) {
-        const [a, b, c] = chunk;
+        sentences.push(beats[beatIdx % beats.length](chunk[0], chunk[1], chunk[2]));
+        beatIdx += 1;
+      } else if (chunk.length === 2) {
+        const [a, b] = chunk;
         sentences.push({
-          de: `Hier sieht man ${a.article} ${a.word}, ${b.article} ${b.word} und ${c.article} ${c.word}.`,
-          en: `Here you can see the ${a.english.toLowerCase()}, the ${b.english.toLowerCase()}, and the ${c.english.toLowerCase()}.`,
-          ur: `Yahan ${a.urdu}, ${b.urdu}, aur ${c.urdu} saaf nazar aate hain.`,
+          de: `Zum Schluss prüft ${hero} auch noch ${acc(a)} sowie ${acc(b)} und freut sich wirklich sehr.`,
+          en: `Finally ${heroEn} also checks the ${a.english.toLowerCase()} as well as the ${b.english.toLowerCase()} and is really happy.`,
+          ur: `Aakhir mein ${heroUr} ${a.urdu} aur ${b.urdu} bhi check karta hai aur waqai bohat khush hota hai.`,
         });
-      } else if (chunk.length > 0) {
-        const listDe = chunk.map((n) => `${n.article} ${n.word}`).join(' und ');
-        const listEn = chunk.map((n) => `the ${n.english.toLowerCase()}`).join(' and ');
-        const listUr = chunk.map((n) => n.urdu).join(' aur ');
+      } else if (chunk.length === 1) {
+        const [a] = chunk;
         sentences.push({
-          de: `Auch ${listDe} gehören direkt hierher.`,
-          en: `${listEn} also belong right here.`,
-          ur: `${listUr} bhi bilkul yahin maujood hain.`,
+          de: `Ganz am Ende bemerkt ${heroCap.toLowerCase()} sogar noch ${acc(a)} und lächelt zufrieden.`,
+          en: `Right at the end ${heroEn} even notices the ${a.english.toLowerCase()} and smiles contentedly.`,
+          ur: `Bilkul aakhir mein ${heroUr} ${a.urdu} par bhi ghaur karta hai aur itminan se muskurata hai.`,
         });
       }
     }
 
-    // Add 1 memorable real example sentence from the room itself
-    const sample = nouns[0]?.sentences?.[0];
-    if (sample) {
-      sentences.push({
-        de: sample.de,
-        en: sample.en,
-        ur: `${nouns[0].urdu} is kamre ka khaas hissa hai.`,
-      });
-    }
-
     return {
-      title: `${room.title} — Mini-Story`,
-      subtitle: `Click any word for instant meaning, or click any sentence to translate & practice speaking!`,
+      title: `${room.title} — Complete Story`,
+      subtitle: `All ${nouns.length} ${g.toUpperCase()} nouns + conversational verbs, adjectives & adverbs!`,
       sentences,
     };
   }
@@ -407,7 +544,7 @@
       }
     }
 
-    // 3. Check core A1/A2 common words dictionary (Adjectives, Adverbs, Verbs, Prepositions)
+    // 3. Check core A1/A2 common words dictionary (Verbs, Adjectives, Adverbs, Prepositions)
     if (COMMON_DICT[lower]) {
       const [en, ur, pos] = COMMON_DICT[lower];
       return {

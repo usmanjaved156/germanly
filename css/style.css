@@ -1559,6 +1559,7 @@ body {
 }
 
 .pos-noun { background: var(--accent-soft); color: var(--accent); }
+.pos-verb { background: #ccfbf1; color: #0f766e; }
 .pos-adj { background: #f3e8ff; color: #7c3aed; }
 .pos-adv { background: #fef3c7; color: #b45309; }
 
@@ -1581,6 +1582,12 @@ body {
   background: var(--accent-soft);
   border-color: var(--accent);
   box-shadow: 0 8px 22px -10px var(--accent-glow);
+}
+
+.s-word.is-verb {
+  color: #0f766e;
+  font-weight: 700;
+  border-bottom: 1.5px solid rgba(15, 118, 110, 0.35);
 }
 
 .s-word.is-adj {
