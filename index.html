@@ -214,73 +214,74 @@
       </div>
     </aside>
 
-    <!-- PHASE 2: INTERACTIVE STORY MODE MODAL -->
-    <div id="modal-story" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="story-title">
-      <div class="modal-card modal-story">
-        <div class="modal-header">
-          <div>
-            <h3 id="story-title">Ein sonniger Morgen beim König</h3>
-            <p id="story-subtitle" class="modal-sub">Click any word for instant meaning, or highlight/click a sentence for full translation &amp; audio.</p>
-          </div>
-          <button class="modal-close" data-close-modal="modal-story" aria-label="Close">&times;</button>
+    <!-- PHASE 2: INTERACTIVE STORY MODE SIDE DRAWER (Room stays LIVE & spotlight-synced on the left!) -->
+    <aside id="modal-story" class="side-lab-drawer hidden" role="dialog" aria-label="Interactive Story Mode">
+      <div class="modal-header">
+        <div>
+          <h3 id="story-title">Ein sonniger Morgen beim König</h3>
+          <p id="story-subtitle" class="modal-sub">Click any sentence to spotlight items in the room, or click any word to hear &amp; translate it.</p>
         </div>
+        <button class="modal-close" data-close-modal="modal-story" aria-label="Close">&times;</button>
+      </div>
 
-        <div class="story-toolbar">
-          <button id="btn-story-play" class="btn-save" type="button">
-            <span id="story-play-text">&#9654; Listen Full Story</span>
-          </button>
-          <button id="btn-story-all-trans" class="ctrl-btn" type="button">Show All Translations</button>
-          <span class="story-tip">Tip: Click any German word or select a sentence</span>
-        </div>
-
-        <div class="modal-body story-body">
-          <div id="story-sentences" class="story-sentences"></div>
-        </div>
-
-        <!-- Instant Floating Word Meaning Popover -->
-        <div id="word-popover" class="word-popover hidden" role="tooltip">
-          <div class="wp-top">
-            <strong id="wp-word">der König</strong>
-            <button id="wp-audio" class="sentence-play" type="button" title="Hear word">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
-          </div>
-          <div id="wp-meaning" class="wp-meaning">King · Badshah</div>
-          <div id="wp-plural" class="wp-plural"></div>
-          <button id="wp-spotlight" class="wp-spotlight hidden" type="button">Spotlight in Room &rarr;</button>
+      <div class="story-toolbar">
+        <button id="btn-story-play" class="btn-save" type="button">
+          <span id="story-play-text">&#9654; Listen Story</span>
+        </button>
+        <button id="btn-story-all-trans" class="ctrl-btn" type="button">Translations</button>
+        <div class="pos-legend" aria-label="Grammar Color Legend">
+          <span class="pos-chip pos-noun">Nouns</span>
+          <span class="pos-chip pos-adj">Adjectives</span>
+          <span class="pos-chip pos-adv">Adverbs</span>
         </div>
       </div>
-    </div>
 
-    <!-- PHASE 3: PRODUCTION-LEVEL SPATIAL GRAMMAR & CASES LAB MODAL -->
-    <div id="modal-grammar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="grammar-title">
-      <div class="modal-card modal-story">
-        <div class="modal-header">
-          <div>
-            <h3 id="grammar-title">Spatial Grammar &amp; Cases Lab</h3>
-            <p id="grammar-subtitle" class="modal-sub">Master German prepositions (Wo? Dativ), position verbs, adjectives &amp; live drills using this room.</p>
-          </div>
-          <button class="modal-close" data-close-modal="modal-grammar" aria-label="Close">&times;</button>
-        </div>
-
-        <div class="grammar-tabs" role="tablist">
-          <button class="g-tab is-active" data-gtab="spatial" role="tab">1. Prepositions &amp; Cases</button>
-          <button class="g-tab" data-gtab="adjectives" role="tab">2. Adjectives &amp; Opposites</button>
-          <button class="g-tab" data-gtab="drill" role="tab">3. Interactive Drill</button>
-          <span id="grammar-xp" class="grammar-xp">XP: 0</span>
-        </div>
-
-        <div class="modal-body grammar-body">
-          <!-- Reference Cheat-Strip -->
-          <div id="grammar-cheat" class="grammar-cheat">
-            <span><strong>Wo? (Dativ):</strong> <b>der → dem</b> · <b>die → der</b> · <b>das → dem</b></span>
-            <span><strong>Verbs:</strong> steht (upright) · liegt (flat) · hängt (hanging) · sitzt (seated)</span>
-          </div>
-
-          <div id="grammar-content" class="grammar-content"></div>
-        </div>
+      <div class="modal-body story-body">
+        <div id="story-sentences" class="story-sentences"></div>
       </div>
+    </aside>
+
+    <!-- Instant Floating Word Meaning Popover (direct child of body so position:fixed uses viewport coords) -->
+    <div id="word-popover" class="word-popover hidden" role="tooltip">
+      <div class="wp-top">
+        <div>
+          <span id="wp-pos" class="wp-pos">Noun</span>
+          <strong id="wp-word">der König</strong>
+        </div>
+        <button id="wp-audio" class="sentence-play" type="button" title="Hear word again">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+      <div id="wp-meaning" class="wp-meaning">King · Badshah</div>
+      <div id="wp-plural" class="wp-plural"></div>
+      <button id="wp-spotlight" class="wp-spotlight hidden" type="button">Focus in Room &rarr;</button>
     </div>
+
+    <!-- PHASE 3: SPATIAL GRAMMAR & CASES SIDE DRAWER (Room stays LIVE & spotlight-synced on the left!) -->
+    <aside id="modal-grammar" class="side-lab-drawer hidden" role="dialog" aria-label="Spatial Grammar Lab">
+      <div class="modal-header">
+        <div>
+          <h3 id="grammar-title">Spatial Grammar &amp; Cases Lab</h3>
+          <p id="grammar-subtitle" class="modal-sub">Live room sync: every sentence &amp; drill highlights the exact object on screen.</p>
+        </div>
+        <button class="modal-close" data-close-modal="modal-grammar" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="grammar-tabs" role="tablist">
+        <button class="g-tab is-active" data-gtab="spatial" role="tab">1. Cases</button>
+        <button class="g-tab" data-gtab="adjectives" role="tab">2. Adjectives</button>
+        <button class="g-tab" data-gtab="drill" role="tab">3. Drill</button>
+        <span id="grammar-xp" class="grammar-xp">XP: 0</span>
+      </div>
+
+      <div class="modal-body grammar-body">
+        <div id="grammar-cheat" class="grammar-cheat">
+          <span><strong>Wo? (Dativ):</strong> <b>der → dem</b> · <b>die → der</b> · <b>das → dem</b></span>
+          <span><strong>Verbs:</strong> steht · liegt · hängt · sitzt</span>
+        </div>
+        <div id="grammar-content" class="grammar-content"></div>
+      </div>
+    </aside>
 
     <!-- PRINT / EXPORT A3 & A4 PDF POSTER MODAL -->
     <div id="modal-print" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="print-title">

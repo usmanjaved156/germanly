@@ -111,6 +111,7 @@
     btnStoryAllTrans: document.getElementById('btn-story-all-trans'),
     wordPopover: document.getElementById('word-popover'),
     wpWord: document.getElementById('wp-word'),
+    wpPos: document.getElementById('wp-pos'),
     wpAudio: document.getElementById('wp-audio'),
     wpMeaning: document.getElementById('wp-meaning'),
     wpPlural: document.getElementById('wp-plural'),
@@ -219,7 +220,8 @@
   function panToObject(noun) {
     const targetX = (noun.x / 100) * IMG_W;
     const targetY = (noun.y / 100) * IMG_H;
-    const drawerOffset = window.innerWidth > 820 ? 360 : 0;
+    const sideLabOpen = !el.modalStory.classList.contains('hidden') || !el.modalGrammar.classList.contains('hidden');
+    const drawerOffset = window.innerWidth > 820 ? (sideLabOpen ? 460 : 360) : 0;
     // Zoom in enough (1.38x) so right-edge objects slide smoothly left of drawer with zero dark gap
     state.zoom = Math.max(state.zoom, coverZoom() * 1.38);
     state.panX = (window.innerWidth - drawerOffset) / 2 - targetX * state.zoom;
@@ -312,6 +314,9 @@
     updateProgress();
     fitCover();
     preloadAdjacentRooms(room);
+
+    if (!el.modalStory.classList.contains('hidden')) openStoryModal();
+    else if (!el.modalGrammar.classList.contains('hidden')) openGrammarModal(state.grammarTab);
   }
 
   // Smooth background preload of Prev & Next room images so switching feels instant
@@ -400,6 +405,9 @@
     const noun = getRoom().nouns.find((n) => n.id === nounId);
     if (!noun) return;
 
+    if (!el.modalStory.classList.contains('hidden')) closeStoryModal(true);
+    if (!el.modalGrammar.classList.contains('hidden')) closeGrammarModal(true);
+
     window.GermanlyRecorder?.clear();
     resetWordRecUI();
 
@@ -408,6 +416,15 @@
     updateSpotlight();
     openDrawer(noun);
     window.GermanlyTTS.speak(`${noun.article} ${noun.word}`);
+  }
+
+  function spotlightInRoomOnly(nounId) {
+    if (!nounId) return;
+    const noun = getRoom().nouns.find((n) => n.id === nounId);
+    if (!noun) return;
+    state.focusedNounId = nounId;
+    panToObject(noun);
+    updateSpotlight();
   }
 
   function clearFocus() {
@@ -422,8 +439,9 @@
   function updateSpotlight() {
     const noun = getRoom().nouns.find((n) => n.id === state.focusedNounId);
     const hasFocus = Boolean(noun);
+    const sideLabOpen = !el.modalStory.classList.contains('hidden') || !el.modalGrammar.classList.contains('hidden');
     el.stage.classList.toggle('has-focus', hasFocus);
-    el.focusHint.classList.toggle('hidden', !hasFocus || state.quizActive);
+    el.focusHint.classList.toggle('hidden', !hasFocus || state.quizActive || sideLabOpen);
 
     if (noun) {
       const [l, t, r, b] = noun.box;
@@ -829,16 +847,24 @@
     if (!info) return;
 
     el.wpWord.textContent = info.word;
+    if (el.wpPos) {
+      el.wpPos.textContent = info.posLabel || 'Word';
+      el.wpPos.className = `wp-pos pos-${info.pos || 'word'}`;
+    }
     el.wpMeaning.textContent = state.showUrdu ? `${info.english} · ${info.urdu}` : info.english;
     el.wpPlural.textContent = info.plural ? `Plural: ${info.plural}` : '';
     el.wpPlural.classList.toggle('hidden', !info.plural);
 
+    // Immediately speak the clicked word in German!
+    window.GermanlyTTS.speak(info.word);
     el.wpAudio.onclick = () => window.GermanlyTTS.speak(info.word);
 
     if (info.nounId) {
+      // Immediately spotlight the referenced object in the live room on the left!
+      spotlightInRoomOnly(info.nounId);
       el.wpSpotlight.classList.remove('hidden');
       el.wpSpotlight.onclick = () => {
-        closeStoryModal();
+        closeStoryModal(true);
         focusNoun(info.nounId);
       };
     } else {
@@ -855,6 +881,8 @@
   function openStoryModal() {
     stopStoryPlayback();
     hideWordPopover();
+    closeDrawer();
+    if (!el.modalGrammar.classList.contains('hidden')) closeGrammarModal(true);
     window.GermanlyRecorder?.clear();
 
     const room = getRoom();
@@ -872,13 +900,23 @@
       line.className = 'story-line';
       line.dataset.idx = String(idx);
 
+      const refNounIds = window.GermanlyStories.getSentenceNounIds(s.de, room);
+      line.dataset.primaryNoun = refNounIds[0] || '';
+
       const wordsHtml = s.de
         .split(/(\s+)/)
         .map((tok) => {
           if (/^\s+$/.test(tok)) return tok;
           const clean = tok.replace(/[.,!?;:„“"()]/g, '').toLowerCase();
           const art = roomNounSet.get(clean);
-          const cls = art ? `s-word is-noun-${art}` : 's-word';
+          let cls = 's-word';
+          if (art) {
+            cls = `s-word is-noun-${art}`;
+          } else {
+            const pos = window.GermanlyStories.getWordPos(tok);
+            if (pos === 'adj') cls = 's-word is-adj';
+            else if (pos === 'adv') cls = 's-word is-adv';
+          }
           return `<span class="${cls}" data-token="${tok.replace(/"/g, '&quot;')}">${tok}</span>`;
         })
         .join('');
@@ -911,11 +949,22 @@
       const recBtn = line.querySelector('.rec-icon-btn');
       const mineBtn = line.querySelector('.play-mine-btn');
 
-      // Click any single word -> instant floating translation popover!
+      // Clicking the sentence card highlights it, spotlights the referenced room object, and reads it aloud!
+      line.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('.s-word')) return;
+        const sel = window.getSelection()?.toString().trim() || '';
+        if (sel.includes(' ')) return;
+        stopStoryPlayback();
+        el.storySentences.querySelectorAll('.story-line').forEach((l) => l.classList.remove('is-active-line'));
+        line.classList.add('is-active-line', 'is-speaking');
+        if (refNounIds.length) spotlightInRoomOnly(refNounIds[0]);
+        window.GermanlyTTS.speak(s.de, { onEnd: () => line.classList.remove('is-speaking') });
+      });
+
+      // Click any single word -> instant floating translation popover + audio + live room spotlight!
       line.querySelectorAll('.s-word').forEach((sp) => {
         sp.addEventListener('click', (e) => {
           e.stopPropagation();
-          // If user highlighted/selected multiple words in this sentence, open full sentence translation!
           const sel = window.getSelection()?.toString().trim() || '';
           if (sel.includes(' ')) {
             transBox.classList.remove('hidden');
@@ -923,6 +972,8 @@
             hideWordPopover();
             return;
           }
+          el.storySentences.querySelectorAll('.story-line').forEach((l) => l.classList.remove('is-active-line'));
+          line.classList.add('is-active-line');
           showWordPopover(sp.dataset.token, sp.getBoundingClientRect());
         });
       });
@@ -937,18 +988,23 @@
         }
       });
 
-      transBtn.addEventListener('click', () => {
+      transBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const open = transBox.classList.toggle('hidden');
         transBtn.classList.toggle('is-on', !open);
       });
 
-      playBtn.addEventListener('click', () => {
+      playBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         stopStoryPlayback();
-        line.classList.add('is-speaking');
+        el.storySentences.querySelectorAll('.story-line').forEach((l) => l.classList.remove('is-active-line'));
+        line.classList.add('is-active-line', 'is-speaking');
+        if (refNounIds.length) spotlightInRoomOnly(refNounIds[0]);
         window.GermanlyTTS.speak(s.de, { onEnd: () => line.classList.remove('is-speaking') });
       });
 
-      recBtn.addEventListener('click', async () => {
+      recBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
         if (window.GermanlyRecorder.isRecording()) {
           window.GermanlyRecorder.stop();
           return;
@@ -964,18 +1020,31 @@
         if (ok) recBtn.classList.add('is-recording');
       });
 
-      mineBtn.addEventListener('click', () => window.GermanlyRecorder.playMine());
+      mineBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.GermanlyRecorder.playMine();
+      });
       el.storySentences.appendChild(line);
     });
 
     el.modalStory.classList.remove('hidden');
+    el.btnStory.classList.add('is-on');
+
+    // Auto-spotlight the opening sentence's primary object in the live room on the left
+    const firstLine = el.storySentences.querySelector('.story-line');
+    if (firstLine) {
+      firstLine.classList.add('is-active-line');
+      if (firstLine.dataset.primaryNoun) spotlightInRoomOnly(firstLine.dataset.primaryNoun);
+    }
   }
 
-  function closeStoryModal() {
+  function closeStoryModal(keepFocus = false) {
     stopStoryPlayback();
     hideWordPopover();
     window.GermanlyRecorder?.clear();
     el.modalStory.classList.add('hidden');
+    el.btnStory.classList.remove('is-on');
+    if (!keepFocus) clearFocus();
   }
 
   function playFullStory() {
@@ -995,8 +1064,13 @@
         stopStoryPlayback();
         return;
       }
-      lines.forEach((l, i) => l.classList.toggle('is-speaking', i === idx));
-      lines[idx]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lines.forEach((l, i) => {
+        l.classList.toggle('is-speaking', i === idx);
+        l.classList.toggle('is-active-line', i === idx);
+      });
+      const activeLine = lines[idx];
+      activeLine?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (activeLine?.dataset.primaryNoun) spotlightInRoomOnly(activeLine.dataset.primaryNoun);
       window.GermanlyTTS.speak(story.sentences[idx].de, {
         onEnd: () => {
           idx += 1;
@@ -1026,6 +1100,9 @@
   /* ---------- Phase 3: Spatial Grammar & Cases Lab Controller ---------- */
   function openGrammarModal(tabName = 'spatial') {
     window.GermanlyRecorder?.clear();
+    closeDrawer();
+    if (!el.modalStory.classList.contains('hidden')) closeStoryModal(true);
+
     state.grammarTab = tabName;
     const room = getRoom();
     el.grammarTitle.textContent = `Spatial Grammar · ${room.shortTitle}`;
@@ -1034,13 +1111,16 @@
     state.drillIdx = 0;
 
     el.grammarTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.gtab === tabName));
-    renderGrammarTab();
     el.modalGrammar.classList.remove('hidden');
+    el.btnGrammar.classList.add('is-on');
+    renderGrammarTab();
   }
 
-  function closeGrammarModal() {
+  function closeGrammarModal(keepFocus = false) {
     window.GermanlyRecorder?.clear();
     el.modalGrammar.classList.add('hidden');
+    el.btnGrammar.classList.remove('is-on');
+    if (!keepFocus) clearFocus();
   }
 
   function renderGrammarTab() {
@@ -1052,7 +1132,7 @@
       const items = window.GermanlyGrammar.getSpatialItems(room);
       items.forEach((item, idx) => {
         const card = document.createElement('div');
-        card.className = 'g-card';
+        card.className = `g-card${idx === 0 ? ' is-active-card' : ''}`;
         card.innerHTML = `
           <div class="g-card-top">
             <div class="g-badges">
@@ -1076,14 +1156,28 @@
           ${state.showUrdu ? `<p class="g-ur">${item.ur}</p>` : ''}
         `;
 
-        card.querySelector('.g-spotlight-btn').addEventListener('click', () => {
-          closeGrammarModal();
-          focusNoun(item.nounId);
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          el.grammarContent.querySelectorAll('.g-card').forEach((c) => c.classList.remove('is-active-card'));
+          card.classList.add('is-active-card');
+          spotlightInRoomOnly(item.nounId);
+          window.GermanlyTTS.speak(item.de);
         });
-        card.querySelector('.sentence-play').addEventListener('click', () => window.GermanlyTTS.speak(item.de));
+        card.querySelector('.g-spotlight-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.grammarContent.querySelectorAll('.g-card').forEach((c) => c.classList.remove('is-active-card'));
+          card.classList.add('is-active-card');
+          spotlightInRoomOnly(item.nounId);
+        });
+        card.querySelector('.sentence-play').addEventListener('click', (e) => {
+          e.stopPropagation();
+          spotlightInRoomOnly(item.nounId);
+          window.GermanlyTTS.speak(item.de);
+        });
         const recBtn = card.querySelector('.rec-icon-btn');
         const mineBtn = card.querySelector('.play-mine-btn');
-        recBtn.addEventListener('click', async () => {
+        recBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
           if (window.GermanlyRecorder.isRecording()) {
             window.GermanlyRecorder.stop();
             return;
@@ -1098,17 +1192,21 @@
           });
           if (ok) recBtn.classList.add('is-recording');
         });
-        mineBtn.addEventListener('click', () => window.GermanlyRecorder.playMine());
+        mineBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.GermanlyRecorder.playMine();
+        });
         el.grammarContent.appendChild(card);
       });
+      if (items[0]?.nounId) spotlightInRoomOnly(items[0].nounId);
       return;
     }
 
     if (state.grammarTab === 'adjectives') {
       const items = window.GermanlyGrammar.getAdjectiveItems(room);
-      items.forEach((a) => {
+      items.forEach((a, idx) => {
         const card = document.createElement('div');
-        card.className = 'g-card';
+        card.className = `g-card${idx === 0 ? ' is-active-card' : ''}`;
         card.innerHTML = `
           <div class="g-card-top">
             <div class="g-badges">
@@ -1127,13 +1225,27 @@
           <p class="g-en">${a.en}</p>
           ${state.showUrdu ? `<p class="g-ur">${a.ur}</p>` : ''}
         `;
-        card.querySelector('.g-spotlight-btn').addEventListener('click', () => {
-          closeGrammarModal();
-          focusNoun(a.nounId);
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          el.grammarContent.querySelectorAll('.g-card').forEach((c) => c.classList.remove('is-active-card'));
+          card.classList.add('is-active-card');
+          spotlightInRoomOnly(a.nounId);
+          window.GermanlyTTS.speak(a.de);
         });
-        card.querySelector('.sentence-play').addEventListener('click', () => window.GermanlyTTS.speak(a.de));
+        card.querySelector('.g-spotlight-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.grammarContent.querySelectorAll('.g-card').forEach((c) => c.classList.remove('is-active-card'));
+          card.classList.add('is-active-card');
+          spotlightInRoomOnly(a.nounId);
+        });
+        card.querySelector('.sentence-play').addEventListener('click', (e) => {
+          e.stopPropagation();
+          spotlightInRoomOnly(a.nounId);
+          window.GermanlyTTS.speak(a.de);
+        });
         el.grammarContent.appendChild(card);
       });
+      if (items[0]?.nounId) spotlightInRoomOnly(items[0].nounId);
       return;
     }
 
@@ -1147,6 +1259,9 @@
       });
       return;
     }
+
+    // Automatically spotlight the exact object being quizzed in the live room on the left!
+    if (drill.nounId) spotlightInRoomOnly(drill.nounId);
 
     const box = document.createElement('div');
     box.className = 'drill-card';
@@ -1233,8 +1348,14 @@
     if (!e.target.closest('.word-popover') && !e.target.closest('.s-word')) hideWordPopover();
   });
 
-  el.btnStory.addEventListener('click', openStoryModal);
-  el.btnGrammar.addEventListener('click', () => openGrammarModal('spatial'));
+  el.btnStory.addEventListener('click', () => {
+    if (el.modalStory.classList.contains('hidden')) openStoryModal();
+    else closeStoryModal();
+  });
+  el.btnGrammar.addEventListener('click', () => {
+    if (el.modalGrammar.classList.contains('hidden')) openGrammarModal('spatial');
+    else closeGrammarModal();
+  });
   el.grammarTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       state.grammarTab = tab.dataset.gtab;

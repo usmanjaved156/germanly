@@ -207,6 +207,7 @@
 
       drills.push({
         type: 'Dativ Case Shift',
+        nounId: item.nounId,
         prompt: masked,
         en: item.en,
         ur: item.ur,
@@ -225,6 +226,7 @@
       const options = ['steht', 'liegt', 'hängt', 'sitzt'].sort(() => Math.random() - 0.5);
       drills.push({
         type: 'Position Verb',
+        nounId: item.nounId,
         prompt: masked,
         en: item.en,
         ur: item.ur,
@@ -241,6 +243,7 @@
       const cap = a.article[0].toUpperCase() + a.article.slice(1);
       drills.push({
         type: 'Adjective Ending',
+        nounId: a.nounId,
         prompt: `${cap} ${a.adj}___ ${a.phrase.split(' ').slice(2).join(' ')} ist hier.`,
         en: `The ${a.enPair.split(' ↔ ')[0]} item is here.`,
         ur: `${a.urPair.split(' ↔ ')[0]} cheez yahan hai.`,
