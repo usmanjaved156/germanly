@@ -1574,8 +1574,24 @@
   el.quizSkip.addEventListener('click', pickNextWeightedSrs);
   el.quizExit.addEventListener('click', exitQuiz);
 
-  // Print / PDF Modal
-  el.btnPrint.addEventListener('click', () => el.modalPrint.classList.remove('hidden'));
+  // Print / PDF Modal + Live Callout Poster Preview
+  const printPreviewEl = document.getElementById('print-preview');
+  function updatePrintPreview() {
+    if (!printPreviewEl) return;
+    const room = getRoom();
+    const imgUrl = new URL(room.image, window.location.href).href;
+    printPreviewEl.innerHTML = window.GermanlyPrint.buildVectorPosterSvg(
+      room,
+      { paper: el.printPaper.value, showLabels: el.printLabels.checked },
+      imgUrl
+    );
+  }
+  el.btnPrint.addEventListener('click', () => {
+    updatePrintPreview();
+    el.modalPrint.classList.remove('hidden');
+  });
+  el.printPaper.addEventListener('change', updatePrintPreview);
+  el.printLabels.addEventListener('change', updatePrintPreview);
   el.btnDoPrint.addEventListener('click', () => {
     window.GermanlyPrint.printOrSavePdf(getRoom(), {
       paper: el.printPaper.value,

@@ -556,6 +556,19 @@ body {
   color: var(--text-subtle);
 }
 
+.modal-print-wide {
+  width: min(740px, 96vw);
+  max-height: 92vh;
+}
+
+.print-preview {
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.2);
+}
+
 .modal-divider {
   border: none;
   border-top: 1px solid var(--border);

@@ -297,15 +297,17 @@
 
     <!-- PRINT / EXPORT A3 & A4 PDF POSTER MODAL -->
     <div id="modal-print" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="print-title">
-      <div class="modal-card">
+      <div class="modal-card modal-print-wide">
         <div class="modal-header">
           <div>
             <h3 id="print-title">Print / Export Memory Palace Poster</h3>
-            <p class="modal-sub">Save this room as crisp A3 or A4 PDF (or high-res PNG) with or without German labels.</p>
+            <p class="modal-sub">DK-style outer callout labels with thin leader lines — zero items covered, A4/A3 crisp.</p>
           </div>
           <button class="modal-close" data-close-modal="modal-print" aria-label="Close">&times;</button>
         </div>
         <div class="modal-body">
+          <div id="print-preview" class="print-preview" aria-label="Poster Preview"></div>
+
           <div class="field-group">
             <label class="field-label" for="print-paper">Paper / PDF Size</label>
             <select id="print-paper" class="field-input">
@@ -316,7 +318,7 @@
 
           <label class="check-row">
             <input id="print-labels" type="checkbox" checked />
-            <span><strong>Include German Labels</strong> on every object in the picture</span>
+            <span><strong>Include Outer Callout Labels &amp; Leader Lines</strong> (large, A4-readable)</span>
           </label>
 
           <label class="check-row">
