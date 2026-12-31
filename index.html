@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Germanly — 1,000-Noun Hyper-Realistic Visual Memory Palace (der · die · das)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-gender="der">
+    <!-- FULL-SCREEN 100vw x 100vh HYPER-REALISTIC ROOM CANVAS (1920 x 1080) -->
+    <main id="scene-stage" class="fullscreen-stage" role="region" aria-label="Hyper-Realistic German Memory Palace">
+      <div id="stage-viewport" class="stage-viewport">
+        <img id="room-base-img" class="room-img room-base-img" src="assets/scenes/der-room.jpg" alt="Germanly Memory Palace Room" draggable="false" />
+        <img id="room-spotlight-img" class="room-img room-spotlight-img hidden" src="assets/scenes/der-room.jpg" alt="" aria-hidden="true" draggable="false" />
+        <div id="spotlight-ring" class="spotlight-ring hidden" aria-hidden="true"></div>
+        <div id="overlay-layer" class="overlay-layer"></div>
+      </div>
+    </main>
+
+    <!-- SINGLE-ROW ULTRA-CLEAN FLOATING TOP HUD -->
+    <div class="hud-top-bar">
+      <header class="hud-top-left">
+        <div class="hud-pill brand-pill" title="Germanly Visual Memory Palace">
+          <span class="brand-dots" aria-hidden="true">
+            <span class="dot dot-der"></span>
+            <span class="dot dot-die"></span>
+            <span class="dot dot-das"></span>
+          </span>
+          <span class="brand-name">Germanly</span>
+        </div>
+
+        <nav class="hud-pill world-tabs" role="tablist" aria-label="Gender Palaces">
+          <button class="world-tab is-active" data-gender-tab="der" role="tab" aria-selected="true">
+            <span class="dot dot-der"></span>
+            <span><strong>der</strong></span>
+            <span class="tab-count" data-gender-count="der">0/217</span>
+          </button>
+          <button class="world-tab" data-gender-tab="die" role="tab" aria-selected="false">
+            <span class="dot dot-die"></span>
+            <span><strong>die</strong></span>
+            <span class="tab-count" data-gender-count="die">0/153</span>
+          </button>
+          <button class="world-tab" data-gender-tab="das" role="tab" aria-selected="false">
+            <span class="dot dot-das"></span>
+            <span><strong>das</strong></span>
+            <span class="tab-count" data-gender-count="das">0/132</span>
+          </button>
+        </nav>
+
+        <!-- Custom Visual Room Picker Trigger (Replaces ugly native <select>!) -->
+        <div class="hud-pill room-switcher">
+          <button id="btn-room-prev" class="room-nav-arrow" title="Previous Room" aria-label="Previous Room">&lsaquo;</button>
+          <button id="btn-room-picker" class="room-picker-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="room-picker-label">1. Living &amp; Balcony</span>
+            <span id="room-picker-count" class="picker-count">0/26</span>
+            <svg class="picker-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button id="btn-room-next" class="room-nav-arrow" title="Next Room" aria-label="Next Room">&rsaquo;</button>
+
+          <!-- Visual Thumbnail Gallery Popover -->
+          <div id="room-popover" class="room-popover hidden" role="menu">
+            <div class="popover-head">
+              <strong id="popover-title">DER Palace Rooms</strong>
+              <span id="total-badge" class="total-badge">502 Objects</span>
+            </div>
+            <div id="room-grid" class="room-grid"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="hud-top-right">
+        <div class="search-wrap">
+          <input id="global-search" class="hud-pill search-input" type="search" placeholder="Search..." autocomplete="off" />
+          <div id="search-results" class="search-results hidden"></div>
+        </div>
+
+        <button id="btn-story" class="hud-pill hud-btn" title="Open Interactive Story Mode (S)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Story</span>
+        </button>
+
+        <button id="btn-labels" class="hud-pill hud-btn" title="Show or hide floating German labels (L)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          <span>Labels</span>
+        </button>
+
+        <button id="btn-quiz" class="hud-pill hud-btn" title="Start Weighted Spaced Repetition Quiz (Q)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>Quiz</span>
+        </button>
+
+        <button id="btn-print" class="hud-pill hud-icon-btn" title="Print or Save A3 / A4 PDF Poster" aria-label="Print or Save PDF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+        </button>
+
+        <button id="btn-audio-settings" class="hud-pill hud-icon-btn" title="Preferences: Urdu, Speech Speed & Voice" aria-label="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- FLOATING SRS QUIZ BAR (Supports This Room + Global Daily Review across all 502 objects!) -->
+    <section id="quiz-bar" class="quiz-floating hidden" aria-live="polite">
+      <span class="quiz-tag">SRS QUIZ</span>
+      <button id="quiz-scope-btn" class="quiz-mini-btn quiz-scope-btn" title="Switch between This Room and Daily Review across all 22 rooms">This Room</button>
+      <span class="quiz-prompt">Find <strong id="quiz-target">der Schlüssel</strong></span>
+      <button id="quiz-replay" class="quiz-audio-btn" title="Hear pronunciation">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <span id="quiz-srs-tag" class="quiz-srs-tag">Focus: Unmastered (85%)</span>
+      <span id="quiz-feedback" class="quiz-feedback"></span>
+      <span class="quiz-stat">Streak <strong id="quiz-streak">0</strong> · Score <strong id="quiz-score">0</strong></span>
+      <button id="quiz-skip" class="quiz-mini-btn">Skip</button>
+      <button id="quiz-exit" class="quiz-mini-btn quiz-exit">Exit</button>
+    </section>
+
+    <!-- FLOATING TOP-CENTER FOCUS HINT -->
+    <div id="focus-hint" class="focus-hint hidden">
+      Click anywhere outside or press <kbd>ESC</kbd> to return to full color
+    </div>
+
+    <!-- FLOATING BOTTOM-LEFT: N / E / S / W Compass + Room Caption -->
+    <div class="hud-bottom-left">
+      <div class="compass-pad" aria-label="Pan Room Directions">
+        <button class="compass-btn compass-n" data-pan="0,180" title="Pan North">N</button>
+        <button class="compass-btn compass-w" data-pan="220,0" title="Pan West">W</button>
+        <button class="compass-btn compass-c" id="compass-center" title="Fit Room">&bull;</button>
+        <button class="compass-btn compass-e" data-pan="-220,0" title="Pan East">E</button>
+        <button class="compass-btn compass-s" data-pan="0,-180" title="Pan South">S</button>
+      </div>
+      <div class="hud-pill room-caption">
+        <strong id="scene-title">Living &amp; Balcony</strong>
+        <span id="progress-text" class="caption-progress">0 / 26 mastered</span>
+      </div>
+    </div>
+
+    <!-- FLOATING BOTTOM-RIGHT: Zoom Controls -->
+    <div class="hud-bottom-right">
+      <div class="zoom-controls" aria-label="Zoom Controls">
+        <button id="zoom-out" class="zoom-btn" title="Zoom out">&minus;</button>
+        <button id="zoom-reset" class="zoom-val" title="Fit room">100%</button>
+        <button id="zoom-in" class="zoom-btn" title="Zoom in">+</button>
+      </div>
+    </div>
+
+    <!-- GLASSMORPHIC SLIDE-OVER DETAIL DRAWER -->
+    <aside id="detail-drawer" class="detail-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-nav-group">
+          <button id="drawer-prev" class="drawer-nav-btn" title="Previous object (Left Arrow)" aria-label="Previous">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="drawer-next" class="drawer-nav-btn" title="Next object (Right Arrow)" aria-label="Next">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <button id="drawer-close" class="drawer-close-btn" title="Close (ESC)" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="noun-hero">
+          <div class="noun-hero-top">
+            <span id="d-article-badge" class="article-pill">der</span>
+            <span id="d-plural" class="plural-pill">Pl: die Stühle</span>
+          </div>
+          <h2 id="d-german" class="noun-title">der Stuhl</h2>
+
+          <div class="meaning-row">
+            <div class="meaning-card">
+              <span class="meaning-lang">English</span>
+              <strong id="d-english" class="meaning-val">Chair</strong>
+            </div>
+            <div id="d-urdu-card" class="meaning-card">
+              <span class="meaning-lang">Roman Urdu</span>
+              <strong id="d-urdu" class="meaning-val">Kursi</strong>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="d-listen" class="btn-primary-audio" title="Listen in natural German">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>Listen</span>
+            </button>
+
+            <button id="d-rec-btn" class="rec-icon-btn" type="button" title="Record your voice (temporary)">
+              <span class="rec-shape"></span>
+            </button>
+
+            <button id="d-play-mine" class="play-mine-btn hidden" type="button" title="Play your recording">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+
+            <button id="d-master" class="btn-master" title="Mark mastered (reduces frequency in SRS Quiz)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="d-master-text">Master</span>
+            </button>
+          </div>
+          <p id="d-rec-hint" class="rec-micro-hint hidden"></p>
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-label">Daily-Life Sentences (Listen &amp; Record)</div>
+          <div id="d-sentences" class="sentences-list"></div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-label">Memory Palace Hook</div>
+          <p id="d-mnemonic" class="mnemonic-box"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PHASE 2: INTERACTIVE STORY MODE MODAL -->
+    <div id="modal-story" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <div class="modal-card modal-story">
+        <div class="modal-header">
+          <div>
+            <h3 id="story-title">Ein sonniger Morgen beim König</h3>
+            <p id="story-subtitle" class="modal-sub">Click any word for instant meaning, or highlight/click a sentence for full translation &amp; audio.</p>
+          </div>
+          <button class="modal-close" data-close-modal="modal-story" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="story-toolbar">
+          <button id="btn-story-play" class="btn-save" type="button">
+            <span id="story-play-text">&#9654; Listen Full Story</span>
+          </button>
+          <button id="btn-story-all-trans" class="ctrl-btn" type="button">Show All Translations</button>
+          <span class="story-tip">Tip: Click any German word or select a sentence</span>
+        </div>
+
+        <div class="modal-body story-body">
+          <div id="story-sentences" class="story-sentences"></div>
+        </div>
+
+        <!-- Instant Floating Word Meaning Popover -->
+        <div id="word-popover" class="word-popover hidden" role="tooltip">
+          <div class="wp-top">
+            <strong id="wp-word">der König</strong>
+            <button id="wp-audio" class="sentence-play" type="button" title="Hear word">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+          </div>
+          <div id="wp-meaning" class="wp-meaning">King · Badshah</div>
+          <div id="wp-plural" class="wp-plural"></div>
+          <button id="wp-spotlight" class="wp-spotlight hidden" type="button">Spotlight in Room &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINT / EXPORT A3 & A4 PDF POSTER MODAL -->
+    <div id="modal-print" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="print-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h3 id="print-title">Print / Export Memory Palace Poster</h3>
+            <p class="modal-sub">Save this room as crisp A3 or A4 PDF (or high-res PNG) with or without German labels.</p>
+          </div>
+          <button class="modal-close" data-close-modal="modal-print" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label" for="print-paper">Paper / PDF Size</label>
+            <select id="print-paper" class="field-input">
+              <option value="A4">A4 Landscape (297 × 210 mm)</option>
+              <option value="A3">A3 Landscape Poster (420 × 297 mm)</option>
+            </select>
+          </div>
+
+          <label class="check-row">
+            <input id="print-labels" type="checkbox" checked />
+            <span><strong>Include German Labels</strong> on every object in the picture</span>
+          </label>
+
+          <label class="check-row">
+            <input id="print-legend" type="checkbox" checked />
+            <span><strong>Include Vocabulary Legend</strong> (English + Roman Urdu) below picture</span>
+          </label>
+
+          <div class="modal-actions">
+            <button id="btn-download-png" class="ctrl-btn" type="button">Download PNG</button>
+            <button id="btn-do-print" class="btn-save" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREFERENCES & NATURAL VOICE MODAL -->
+    <div id="modal-audio" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="audio-modal-title">Preferences &amp; Voice Settings</h3>
+          <button class="modal-close" data-close-modal="modal-audio" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label class="check-row">
+            <input id="pref-urdu" type="checkbox" checked />
+            <span><strong>Show Roman Urdu meanings</strong> inside Detail Drawer</span>
+          </label>
+
+          <div class="field-group">
+            <label class="field-label" for="pref-speed">German Speech Speed</label>
+            <select id="pref-speed" class="field-input">
+              <option value="1">1.0x — Normal Native Speed</option>
+              <option value="0.75">0.75x — Slow Learner Speed</option>
+            </select>
+          </div>
+
+          <hr class="modal-divider" />
+
+          <label class="field-label" for="tts-provider">Voice Engine</label>
+          <select id="tts-provider" class="field-input">
+            <option value="browser">Built-in Neural Voice (Free, Instant)</option>
+            <option value="openai">OpenAI TTS (gpt-4o-mini-tts)</option>
+            <option value="elevenlabs">ElevenLabs Multilingual v2</option>
+          </select>
+
+          <div id="browser-voice-wrap" class="field-group">
+            <label class="field-label" for="browser-voice-select">German Voice</label>
+            <select id="browser-voice-select" class="field-input"></select>
+          </div>
+
+          <div id="api-key-wrap" class="field-group hidden">
+            <label class="field-label" for="tts-api-key">API Key (saved locally in your browser)</label>
+            <input id="tts-api-key" type="password" class="field-input" placeholder="Paste API key..." autocomplete="off" />
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-test-voice" class="ctrl-btn">Test Voice</button>
+            <button id="btn-save-audio" class="btn-save">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zero-Dependency Modular Scripts -->
+    <script src="js/data/real-rooms.js" defer></script>
+    <script src="js/data/real-rooms-east.js" defer></script>
+    <script src="js/rooms/registry.js" defer></script>
+    <script src="js/rooms/der-more.js" defer></script>
+    <script src="js/rooms/die-more.js" defer></script>
+    <script src="js/rooms/das-more.js" defer></script>
+    <script src="js/tts.js" defer></script>
+    <script src="js/recorder.js" defer></script>
+    <script src="js/print-poster.js" defer></script>
+    <script src="js/stories.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

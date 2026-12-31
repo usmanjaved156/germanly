@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Additional DAS Hyper-Realistic Rooms (Rooms 3–4: +44 Real Mapped Objects!)
+   ========================================================================== */
+(function () {
+  const add = window.GermanlyRegistry.addRoom;
+
+  // DAS Room 3: Waterfront City & Transport Plaza (23 objects)
+  add({
+    id: 'das-03',
+    gender: 'das',
+    title: 'Waterfront City & Transport Plaza',
+    shortTitle: 'Waterfront Plaza',
+    image: 'assets/scenes/das-03.jpg',
+    nouns: [
+      ['parkhaus', 'Parkhaus', 'die Parkhäuser', 'Parking garage', 'Parking building', 4.8, 42.0, [0.0, 20.0, 10.5, 64.5], 'Das Parkhaus links hat fünf Etagen.', 'The parking garage on the left has five floors.'],
+      ['kaufhaus', 'Kaufhaus', 'die Kaufhäuser', 'Department store', 'Shopping mall', 18.0, 46.0, [10.0, 25.5, 26.5, 64.0], 'Das große Kaufhaus hat helle Schaufenster.', 'The department store has bright windows.'],
+      ['geschaeft', 'Geschäft', 'die Geschäfte', 'Corner shop', 'Dukaan', 18.5, 57.5, [12.0, 51.0, 25.5, 64.0], 'Im Erdgeschoss liegt ein modernes Geschäft.', 'A modern shop sits on the ground floor.'],
+      ['hotel', 'Hotel', 'die Hotels', 'Grand hotel', 'Hotel', 31.2, 43.0, [26.0, 24.5, 36.5, 62.5], 'Das elegante Hotel liegt mitten in der Stadt.', 'The elegant hotel is right downtown.'],
+      ['rathaus', 'Rathaus', 'die Rathäuser', 'Town hall', 'Town hall', 42.5, 38.0, [36.0, 15.0, 48.5, 60.0], 'Das historische Rathaus hat einen Uhrturm.', 'The historic town hall has a clock tower.'],
+      ['museum', 'Museum', 'die Museen', 'Museum', 'Ajaib-ghar', 53.5, 45.0, [48.2, 34.0, 59.5, 56.5], 'Das klassische Museum hat hohe Säulen.', 'The classical museum has tall columns.'],
+      ['theater', 'Theater', 'die Theater', 'Theater', 'Theater', 62.5, 46.5, [58.8, 37.5, 66.2, 55.5], 'Im Theater werden klassische Stücke gespielt.', 'Classic plays are performed in the theater.'],
+      ['kino', 'Kino', 'die Kinos', 'Cinema', 'Cinema', 67.2, 47.0, [64.8, 39.0, 69.8, 54.5], 'Das Kino leuchtet mit goldener Fassade.', 'The cinema glows with a golden facade.'],
+      ['schiff', 'Schiff', 'die Schiffe', 'Passenger ship', 'Behri jahaaz', 72.5, 48.0, [68.8, 42.5, 76.5, 53.2], 'Das weiße Schiff liegt ruhig im Hafen.', 'The white ship lies calmly in the harbor.'],
+      ['stadion', 'Stadion', 'die Stadien', 'Sports stadium', 'Stadium', 79.2, 44.5, [74.0, 41.5, 84.0, 48.0], 'In der Ferne sieht man das große Stadion.', 'In the distance you see the big stadium.'],
+      ['krankenhaus', 'Krankenhaus', 'die Krankenhäuser', 'Hospital', 'Haspataal', 89.8, 42.0, [85.8, 32.5, 94.0, 51.2], 'Das Krankenhaus trägt ein rotes Kreuz.', 'The hospital bears a red cross.'],
+      ['buero', 'Büro', 'die Büros', 'Glass office building', 'Daftar', 96.8, 34.0, [93.5, 15.0, 100.0, 52.0], 'Das moderne Büro liegt direkt am Wasser.', 'The modern office sits right by the water.'],
+      ['denkmal', 'Denkmal', 'die Denkmäler', 'Bronze monument', 'Yaadgaar', 49.8, 59.5, [44.5, 47.5, 54.5, 71.0], 'Das Denkmal steht zentral auf dem Platz.', 'The monument stands centrally on the square.'],
+      ['schwimmbad', 'Schwimmbad', 'die Schwimmbäder', 'Swimming pool', 'Swimming pool', 69.5, 61.5, [57.5, 57.0, 82.0, 66.0], 'Das blaue Schwimmbad liegt direkt am Hafen.', 'The blue pool sits right by the harbor.'],
+      ['gleis', 'Gleis', 'die Gleise', 'Railway tracks', 'Patri / Track', 46.5, 78.0, [21.0, 68.5, 74.0, 86.5], 'Das Gleis verläuft parallel zur Straße.', 'The rail track runs parallel to the street.'],
+      ['taxi', 'Taxi', 'die Taxis', 'German taxi cab', 'Taxi', 37.5, 83.0, [29.8, 76.5, 45.0, 89.5], 'Das cremefarbene Taxi wartet am Platz.', 'The cream-colored taxi waits at the square.'],
+      ['gepaeck', 'Gepäck', 'die Gepäckstücke', 'Luggage stack', 'Samaan', 10.5, 85.0, [4.8, 78.0, 16.5, 92.5], 'Das braune Gepäck steht auf der Bank.', 'The brown luggage sits on the bench.'],
+      ['ticket', 'Ticket', 'die Tickets', 'Boarding ticket', 'Ticket', 3.5, 92.5, [0.5, 90.5, 6.8, 94.5], 'Das Ticket liegt neben dem Koffer.', 'The ticket lies next to the suitcase.'],
+      ['geld', 'Geld', 'die Gelder', 'Money / Banknotes', 'Paisa', 24.5, 89.5, [20.5, 85.5, 29.2, 93.8], 'Das Geld und die Münzen liegen auf dem Tisch.', 'The money and coins lie on the table.'],
+      ['schild', 'Schild', 'die Schilder', 'Direction sign', 'Sign / Board', 77.5, 67.0, [73.2, 61.2, 82.2, 72.0], 'Das weiße Schild zeigt die Richtung.', 'The white sign shows the direction.'],
+      ['benzin', 'Benzin', 'die Benzine', 'Fuel jerrycan', 'Petrol', 82.5, 90.5, [80.0, 85.0, 85.2, 96.2], 'Der rote Kanister enthält Benzin.', 'The red jerrycan holds petrol.'],
+      ['lenkrad', 'Lenkrad', 'die Lenkräder', 'Steering wheel', 'Steering', 89.5, 79.5, [86.2, 74.2, 92.8, 84.5], 'Das klassische Lenkrad steht im Schaufenster.', 'The classic steering wheel is on display.'],
+      ['rad', 'Rad', 'die Räder', 'Car wheel', 'Pahiya', 96.2, 81.2, [92.5, 75.0, 100.0, 87.5], 'Das runde Rad steht neben dem Lenkrad.', 'The round wheel stands next to the steering wheel.'],
+    ],
+  });
+
+  // DAS Room 4: Scandinavian Study, Hobby Workshop & Baby Corner (21 objects)
+  add({
+    id: 'das-04',
+    gender: 'das',
+    title: 'Study, Hobby Workshop & Play Corner',
+    shortTitle: 'Study & Workshop',
+    image: 'assets/scenes/das-04.jpg',
+    nouns: [
+      ['fernsehen', 'Fernsehen', 'die Fernsehen', 'Television', 'TV', 7.0, 21.5, [0.0, 8.5, 14.5, 34.8], 'Das Fernsehen zeigt eine grüne Berglandschaft.', 'The TV shows a green mountain landscape.'],
+      ['feuer', 'Feuer', 'die Feuer', 'Fireplace fire', 'Aag', 6.5, 56.0, [0.0, 43.5, 13.5, 68.5], 'Das warme Feuer brennt im Kamin.', 'The warm fire burns in the fireplace.'],
+      ['ladegeraet', 'Ladegerät', 'die Ladegeräte', 'Phone charger', 'Charger', 25.8, 56.5, [24.2, 52.5, 27.5, 60.5], 'Das weiße Ladegerät steckt in der Wand.', 'The white charger is plugged into the wall.'],
+      ['plakat', 'Plakat', 'die Plakate', 'Abstract poster', 'Poster', 25.0, 22.0, [20.0, 9.5, 29.8, 34.5], 'Das bunte Plakat hängt im Holzrahmen.', 'The colorful poster hangs in a wood frame.'],
+      ['zeugnis', 'Zeugnis', 'die Zeugnisse', 'Framed certificate', 'Sanad / Result', 35.0, 21.5, [30.8, 10.5, 39.2, 32.8], 'Das Zeugnis trägt ein rotes Siegel.', 'The certificate bears a red seal.'],
+      ['diplom', 'Diplom', 'die Diplome', 'Rolled diploma', 'Degree', 51.2, 31.0, [47.0, 28.0, 55.5, 33.8], 'Das gerollte Diplom hat ein rotes Band.', 'The rolled diploma has a red ribbon.'],
+      ['shampoo', 'Shampoo', 'die Shampoos', 'Shampoo bottle', 'Shampoo', 49.2, 40.0, [47.8, 35.2, 50.8, 44.5], 'Das weiße Shampoo steht im Regal.', 'The white shampoo stands on the shelf.'],
+      ['parfuem', 'Parfüm', 'die Parfüms', 'Perfume bottle', 'Perfume', 52.8, 40.0, [51.2, 35.8, 54.8, 44.0], 'Das Parfüm funkelt in der Glasflasche.', 'The perfume sparkles in the glass bottle.'],
+      ['werkzeug', 'Werkzeug', 'die Werkzeuge', 'Toolbox & tools', 'Auzaar', 37.8, 56.5, [32.0, 47.5, 43.2, 66.0], 'Das Werkzeug liegt ordentlich in der Kiste.', 'The tools lie neatly in the box.'],
+      ['seil', 'Seil', 'die Seile', 'Coiled rope', 'Rassi', 44.5, 63.0, [40.5, 59.5, 48.5, 66.8], 'Das kräftige Seil liegt auf dem Boden.', 'The strong rope lies on the floor.'],
+      ['video', 'Video', 'die Videos', 'Video camera', 'Video camera', 66.2, 33.0, [63.5, 28.5, 69.5, 37.5], 'Die Kamera auf dem Stativ nimmt ein Video auf.', 'The camera on the tripod records a video.'],
+      ['spiel', 'Spiel', 'die Spiele', 'Chess board game', 'Khel', 73.8, 46.0, [70.2, 43.5, 77.2, 48.8], 'Das Schachspiel steht bereit auf dem Tisch.', 'The chess game stands ready on the table.'],
+      ['raetsel', 'Rätsel', 'die Rätsel', 'Jigsaw puzzle', 'Paheli / Puzzle', 81.8, 50.0, [76.2, 47.2, 87.2, 52.8], 'Das bunte Rätsel ist fast fertig gelegt.', 'The colorful puzzle is almost finished.'],
+      ['baby', 'Baby', 'die Babys', 'Smiling baby', 'Nanhaa bacha', 90.8, 71.5, [85.2, 58.2, 96.5, 85.2], 'Das fröhliche Baby sitzt auf der Krabbeldecke.', 'The happy baby sits on the play mat.'],
+      ['woerterbuch', 'Wörterbuch', 'die Wörterbücher', 'Hardcover dictionary', 'Dictionary', 26.5, 82.8, [21.0, 76.5, 31.8, 89.2], 'Das dicke Wörterbuch liegt links am Tisch.', 'The thick dictionary lies left on the desk.'],
+      ['dokument', 'Dokument', 'die Dokumente', 'Document stack', 'Dastaawez', 31.5, 72.5, [25.5, 68.5, 37.8, 76.5], 'Das weiße Dokument liegt sauber gestapelt.', 'The white document lies neatly stacked.'],
+      ['formular', 'Formular', 'die Formulare', 'Clipboard form', 'Form', 38.2, 83.2, [32.2, 75.0, 44.2, 90.5], 'Das Formular klemmt ordentlich auf dem Brett.', 'The form is neatly clipped on the board.'],
+      ['blatt', 'Blatt', 'die Blätter', 'Leaf & paper sheet', 'Patta / Warq', 50.0, 82.5, [43.5, 74.5, 56.2, 89.8], 'Das grüne Blatt liegt auf dem weißen Papier.', 'The green leaf lies on the white paper.'],
+      ['lineal', 'Lineal', 'die Lineale', 'Wooden ruler', 'Scale / Foot', 58.2, 83.5, [56.0, 76.8, 60.8, 90.0], 'Mit dem Lineal zieht man gerade Linien.', 'With a ruler you draw straight lines.'],
+      ['radiergummi', 'Radiergummi', 'die Radiergummis', 'Pink eraser', 'Rubber / Eraser', 62.0, 83.8, [60.0, 81.2, 63.8, 86.2], 'Das rosa Radiergummi korrigiert kleine Fehler.', 'The pink eraser fixes small mistakes.'],
+      ['pflaster', 'Pflaster', 'die Pflaster', 'Band-aid strips', 'Patti', 70.0, 84.2, [64.8, 80.5, 75.2, 88.2], 'Die Pflaster liegen ordentlich in der Schale.', 'The band-aids lie neatly in the dish.'],
+      ['modell', 'Modell', 'die Modelle', 'Architectural house model', 'Model', 63.2, 68.5, [55.0, 59.5, 72.0, 77.5], 'Das feine Holzmodell zeigt ein ganzes Haus.', 'The fine wood model shows an entire house.'],
+    ],
+  });
+  // DAS Room 5: Wildlife Farm & Coastal Valley Reserve (18 objects)
+  add({
+    id: 'das-05',
+    gender: 'das',
+    title: 'Wildlife Farm & Coastal Valley',
+    shortTitle: 'Wildlife Valley',
+    image: 'assets/scenes/das-05.jpg',
+    nouns: [
+      ['eichhoernchen', 'Eichhörnchen', 'die Eichhörnchen', 'Red squirrel', 'Gilehri', 16.5, 20.5, [11.0, 11.5, 21.8, 28.5], 'Das rote Eichhörnchen sitzt auf dem Ast.', 'The red squirrel sits on the branch.'],
+      ['nest', 'Nest', 'die Nester', 'Bird nest', 'Ghonsla', 30.2, 15.5, [26.2, 10.5, 34.5, 20.5], 'Das runde Nest liegt sicher im Baum.', 'The round nest sits safely in the tree.'],
+      ['feld', 'Feld', 'die Felder', 'Golden wheat field', 'Khet', 23.0, 44.5, [6.5, 38.0, 41.0, 51.0], 'Das goldene Feld leuchtet im Sonnenschein.', 'The golden field glows in sunshine.'],
+      ['schwein', 'Schwein', 'die Schweine', 'Pink pig', 'Soor / Pig', 16.8, 56.8, [11.0, 50.5, 22.5, 63.5], 'Das rosa Schwein spaziert über die Wiese.', 'The pink pig strolls across the meadow.'],
+      ['huhn', 'Huhn', 'die Hühner', 'Brown hen', 'Murghi', 27.5, 62.5, [23.5, 57.5, 31.2, 67.5], 'Das braune Huhn passt auf seine Küken auf.', 'The brown hen watches over its chicks.'],
+      ['kueken', 'Küken', 'die Küken', 'Yellow chicks', 'Chooza', 26.8, 67.0, [20.5, 63.2, 33.5, 70.5], 'Die gelben Küken laufen hinter dem Huhn.', 'The yellow chicks run behind the hen.'],
+      ['kaninchen', 'Kaninchen', 'die Kaninchen', 'White rabbit', 'Khargosh', 24.5, 83.2, [19.0, 74.5, 30.2, 92.2], 'Das flauschige Kaninchen sitzt im Gras.', 'The fluffy rabbit sits in the grass.'],
+      ['insekt', 'Insekt', 'die Insekten', 'Green beetle insect', 'Keera', 10.5, 87.5, [6.5, 82.8, 14.5, 92.8], 'Das glänzende Insekt sitzt auf dem Blatt.', 'The shiny insect sits on the leaf.'],
+      ['moos', 'Moos', 'die Moose', 'Mossy rock', 'Kaai / Moss', 16.0, 77.5, [10.0, 71.5, 21.5, 82.5], 'Das weiche Moos bedeckt den Stein.', 'Soft moss covers the stone.'],
+      ['gras', 'Gras', 'die Gräser', 'Green grass', 'Ghaas', 42.0, 92.0, [28.0, 84.0, 56.0, 100.0], 'Das frische Gras wächst dicht am Bach.', 'The fresh grass grows thick by the stream.'],
+      ['gebirge', 'Gebirge', 'die Gebirge', 'Mountain range', 'Pahaari silsila', 42.0, 31.5, [22.0, 23.0, 62.0, 41.0], 'Das hohe Gebirge rahmt das grüne Tal ein.', 'The tall mountain range frames the valley.'],
+      ['tal', 'Tal', 'die Täler', 'Green valley', 'Waadi', 52.0, 43.0, [34.0, 37.0, 68.0, 48.0], 'Das weite grüne Tal liegt friedlich da.', 'The wide green valley lies peacefully.'],
+      ['zebra', 'Zebra', 'die Zebras', 'Zebra', 'Zebra', 47.2, 49.5, [44.2, 46.0, 50.2, 53.2], 'Das gestreifte Zebra grast in der Mitte.', 'The striped zebra grazes in the center.'],
+      ['nashorn', 'Nashorn', 'die Nashörner', 'Rhino', 'Gainda', 58.0, 48.8, [54.5, 45.0, 61.5, 52.5], 'Das kräftige Nashorn steht auf der Ebene.', 'The strong rhino stands on the plain.'],
+      ['kaenguru', 'Känguru', 'die Kängurus', 'Leaping kangaroo', 'Kangaroo', 66.2, 52.0, [62.5, 48.0, 69.8, 56.2], 'Das Känguru springt flink über die Wiese.', 'The kangaroo leaps swiftly over the meadow.'],
+      ['krokodil', 'Krokodil', 'die Krokodile', 'Crocodile', 'Magarmach', 72.0, 73.8, [61.0, 69.5, 83.2, 78.5], 'Das grüne Krokodil ruht am sandigen Ufer.', 'The green crocodile rests on the sandy bank.'],
+      ['kamel', 'Kamel', 'die Kamele', 'Desert camel', 'Oont', 88.2, 49.2, [83.2, 41.5, 93.2, 57.5], 'Das Kamel steht hoch auf der Sanddüne.', 'The camel stands high on the sand dune.'],
+      ['meer', 'Meer', 'die Meere', 'Blue sea', 'Samandar', 88.0, 42.5, [72.0, 37.0, 100.0, 49.5], 'Das glitzernde Meer rauscht an die Küste.', 'The sparkling sea rushes to the coast.'],
+      ['sonnenlicht', 'Sonnenlicht', 'die Sonnenlichter', 'Golden sunbeams', 'Dhoop', 69.0, 21.0, [55.0, 10.0, 82.0, 33.0], 'Das goldene Sonnenlicht bricht durch Wolken.', 'Golden sunlight breaks through clouds.'],
+    ],
+  });
+
+  // DAS Room 6: Upscale European Bistro & Gourmet Buffet (18 objects)
+  add({
+    id: 'das-06',
+    gender: 'das',
+    title: 'European Bistro & Gourmet Buffet',
+    shortTitle: 'Bistro Buffet',
+    image: 'assets/scenes/das-06.jpg',
+    nouns: [
+      ['restaurant', 'Restaurant', 'die Restaurants', 'European bistro', 'Restaurant', 45.0, 24.0, [20.0, 5.0, 75.0, 40.0], 'Das gemütliche Restaurant hat rote Bänke.', 'The cozy restaurant has red booths.'],
+      ['fruehstueck', 'Frühstück', 'die Frühstücke', 'Breakfast spread', 'Naashta', 10.5, 62.0, [1.0, 52.5, 19.5, 72.5], 'Links steht ein reichhaltiges Frühstück bereit.', 'A rich breakfast spread stands ready on the left.'],
+      ['mittagessen', 'Mittagessen', 'die Mittagessen', 'Lunch platter', 'Dopehar ka khaana', 27.0, 64.0, [19.5, 59.5, 34.5, 68.5], 'Das warme Mittagessen duftet nach Kräutern.', 'The warm lunch smells of herbs.'],
+      ['abendessen', 'Abendessen', 'die Abendessen', 'Candlelit dinner', 'Raat ka khaana', 38.0, 55.0, [31.5, 45.0, 46.5, 62.5], 'Zwei Kerzen schmücken das festliche Abendessen.', 'Two candles adorn the festive dinner.'],
+      ['rindfleisch', 'Rindfleisch', 'die Rindfleische', 'Marbled beef', 'Beef', 35.5, 75.0, [24.0, 68.5, 47.0, 82.5], 'Das frische Rindfleisch liegt auf Schiefer.', 'The fresh beef lies on slate.'],
+      ['haehnchen', 'Hähnchen', 'die Hähnchen', 'Roast chicken', 'Murghi', 43.2, 62.5, [35.5, 56.5, 50.5, 68.5], 'Das goldbraune Hähnchen kommt frisch aus dem Ofen.', 'The golden chicken comes fresh from the oven.'],
+      ['steak', 'Steak', 'die Steaks', 'Grilled steak', 'Steak', 54.5, 68.0, [47.0, 62.5, 62.5, 74.0], 'Das saftige Steak brutzelt in der Pfanne.', 'The juicy steak sizzles in the skillet.'],
+      ['schnitzel', 'Schnitzel', 'die Schnitzel', 'Breaded schnitzel', 'Schnitzel', 52.2, 80.0, [44.2, 73.2, 60.5, 86.2], 'Das knusprige Schnitzel wird mit Zitrone serviert.', 'The crispy schnitzel is served with lemon.'],
+      ['bier', 'Bier', 'die Biere', 'Golden beer glass', 'Beer', 56.0, 54.8, [53.8, 45.8, 58.2, 64.2], 'Das kühle Bier hat eine weiße Schaumkrone.', 'The cool beer has a white foam head.'],
+      ['mineralwasser', 'Mineralwasser', 'die Mineralwasser', 'Mineral water bottle', 'Mineral water', 60.8, 51.5, [58.4, 38.5, 63.0, 63.5], 'Das klare Mineralwasser sprudelt im Glas.', 'The clear mineral water sparkles.'],
+      ['mehl', 'Mehl', 'die Mehle', 'Sack of white flour', 'Aata / Maida', 64.5, 74.5, [59.8, 67.2, 69.2, 81.2], 'Das weiße Mehl steht im kleinen Leinenbeutel.', 'The white flour stands in the small linen sack.'],
+      ['getraenk', 'Getränk', 'die Getränke', 'Cold colorful drinks', 'Mashroob', 70.0, 61.5, [63.2, 52.5, 76.5, 69.8], 'Die erfrischenden Getränke funkeln im Licht.', 'The refreshing drinks sparkle in the light.'],
+      ['dessert', 'Dessert', 'die Desserts', 'Chocolate berry dessert', 'Meetha', 79.0, 75.5, [71.5, 69.0, 86.5, 81.5], 'Das Schokoladendessert ist mit Beeren garniert.', 'The chocolate dessert is garnished with berries.'],
+      ['gebaeck', 'Gebäck', 'die Gebäcke', 'French pastries', 'Bakery item', 85.2, 60.5, [77.5, 51.0, 92.2, 70.5], 'Das goldene Gebäck steht auf der Etagere.', 'The golden pastries stand on the tiered stand.'],
+      ['bonbon', 'Bonbon', 'die Bonbons', 'Wrapped candies', 'Toffee', 91.5, 75.0, [87.0, 67.5, 96.0, 83.2], 'Die bunten Bonbons liegen in der Glasschale.', 'The colorful candies lie in the glass dish.'],
+      ['popcorn', 'Popcorn', 'die Popcorns', 'Striped popcorn tub', 'Popcorn', 96.0, 69.5, [92.0, 60.0, 100.0, 78.5], 'Das frische Popcorn duftet verführerisch.', 'The fresh popcorn smells tempting.'],
+      ['gewuerz', 'Gewürz', 'die Gewürze', 'Spices & herbs', 'Masaala', 72.5, 86.0, [63.0, 80.5, 81.8, 92.5], 'Die bunten Gewürze verfeinern jedes Gericht.', 'The colorful spices refine every dish.'],
+      ['trinkgeld', 'Trinkgeld', 'die Trinkgelder', 'Tip coins saucer', 'Tip / Bakhshish', 89.2, 89.5, [84.0, 85.2, 94.5, 94.0], 'Das Trinkgeld liegt dankbar auf dem Tellerchen.', 'The tip lies gratefully on the little saucer.'],
+    ],
+  });
+})();
