@@ -12,6 +12,7 @@
     gender: 'der',
     roomId: 'der-01',
     focusedNounId: null,
+    focusedNounIds: [],
     showLabels: false,
     showUrdu: true,
     zoom: 1,
@@ -65,6 +66,7 @@
     baseImg: document.getElementById('room-base-img'),
     spotImg: document.getElementById('room-spotlight-img'),
     spotRing: document.getElementById('spotlight-ring'),
+    multiSpotLayer: document.getElementById('multi-spotlight-layer'),
     overlay: document.getElementById('overlay-layer'),
     focusHint: document.getElementById('focus-hint'),
 
@@ -389,6 +391,7 @@
     state.roomId = roomId;
     state.gender = room.gender;
     state.focusedNounId = null;
+    state.focusedNounIds = [];
     if (state.quizActive) exitQuiz();
 
     el.body.setAttribute('data-gender', room.gender);
@@ -506,6 +509,7 @@
     resetWordRecUI();
 
     state.focusedNounId = nounId;
+    state.focusedNounIds = [nounId];
     panToObject(noun);
     updateSpotlight();
     openDrawer(noun);
@@ -517,8 +521,71 @@
     const noun = getRoom().nouns.find((n) => n.id === nounId);
     if (!noun) return;
     state.focusedNounId = nounId;
+    state.focusedNounIds = [nounId];
     autoPositionDrawerForNoun(noun);
     panToObject(noun);
+    updateSpotlight();
+  }
+
+  // Highlights ALL nouns referenced in a story sentence simultaneously & frames them cleanly!
+  function spotlightMultipleInRoom(nounIds) {
+    if (!Array.isArray(nounIds) || !nounIds.length) return;
+    const room = getRoom();
+    const nouns = nounIds
+      .map((id) => room.nouns.find((n) => n.id === id))
+      .filter(Boolean);
+    if (!nouns.length) return;
+    if (nouns.length === 1) {
+      spotlightInRoomOnly(nouns[0].id);
+      return;
+    }
+
+    state.focusedNounId = nouns[0].id;
+    state.focusedNounIds = nouns.map((n) => n.id);
+
+    // Auto-dock Story/Grammar board away from the average X of all highlighted nouns
+    const avgX = nouns.reduce((s, n) => s + n.x, 0) / nouns.length;
+    autoPositionDrawerForNoun({ x: avgX });
+
+    // Compute combined bounding box so ALL highlighted objects fit cleanly in the open viewport
+    let minL = 100, minT = 100, maxR = 0, maxB = 0;
+    nouns.forEach((n) => {
+      const [l, t, r, b] = n.box;
+      if (l < minL) minL = l;
+      if (t < minT) minT = t;
+      if (r > maxR) maxR = r;
+      if (b > maxB) maxB = b;
+    });
+
+    const cx = ((minL + maxR) / 2 / 100) * IMG_W;
+    const cy = ((minT + maxB) / 2 / 100) * IMG_H;
+    const spanW = Math.max(((maxR - minL) / 100) * IMG_W, 240);
+    const spanH = Math.max(((maxB - minT) / 100) * IMG_H, 180);
+
+    const openLab = !el.modalStory.classList.contains('hidden')
+      ? el.modalStory
+      : !el.modalGrammar.classList.contains('hidden')
+      ? el.modalGrammar
+      : null;
+
+    const availW = window.innerWidth > 820 && openLab && !openLab.dataset.customPos
+      ? window.innerWidth - 490
+      : window.innerWidth - 40;
+    const availH = window.innerHeight - 140;
+
+    const fitGroupZoom = Math.min(availW / (spanW * 1.25), availH / (spanH * 1.25));
+    state.zoom = Math.max(coverZoom(), Math.min(coverZoom() * 1.45, fitGroupZoom));
+
+    if (window.innerWidth > 820 && openLab && openLab.classList.contains('dock-left')) {
+      state.panX = 470 + (window.innerWidth - 470) / 2 - cx * state.zoom;
+    } else if (window.innerWidth > 820 && openLab && !openLab.dataset.customPos) {
+      state.panX = (window.innerWidth - 470) / 2 - cx * state.zoom;
+    } else {
+      state.panX = window.innerWidth / 2 - cx * state.zoom;
+    }
+    state.panY = window.innerHeight / 2 - cy * state.zoom;
+
+    applyCamera();
     updateSpotlight();
   }
 
@@ -526,20 +593,31 @@
     window.GermanlyRecorder?.clear();
     resetWordRecUI();
     state.focusedNounId = null;
+    state.focusedNounIds = [];
     updateSpotlight();
     closeDrawer();
     applyCamera();
   }
 
   function updateSpotlight() {
-    const noun = getRoom().nouns.find((n) => n.id === state.focusedNounId);
-    const hasFocus = Boolean(noun);
+    const room = getRoom();
+    const idList = state.focusedNounIds.length
+      ? state.focusedNounIds
+      : state.focusedNounId
+      ? [state.focusedNounId]
+      : [];
+    const activeNouns = idList
+      .map((id) => room.nouns.find((n) => n.id === id))
+      .filter(Boolean);
+    const hasFocus = activeNouns.length > 0;
     const sideLabOpen = !el.modalStory.classList.contains('hidden') || !el.modalGrammar.classList.contains('hidden');
+
     el.stage.classList.toggle('has-focus', hasFocus);
     el.focusHint.classList.toggle('hidden', !hasFocus || state.quizActive || sideLabOpen);
+    el.multiSpotLayer.innerHTML = '';
 
-    if (noun) {
-      const [l, t, r, b] = noun.box;
+    if (activeNouns.length === 1) {
+      const [l, t, r, b] = activeNouns[0].box;
       el.spotImg.style.webkitMaskImage = 'none';
       el.spotImg.style.maskImage = 'none';
       el.spotImg.style.clipPath = `inset(${t}% ${100 - r}% ${100 - b}% ${l}% round 14px)`;
@@ -550,13 +628,46 @@
       el.spotRing.style.width = `${r - l}%`;
       el.spotRing.style.height = `${b - t}%`;
       el.spotRing.classList.remove('hidden');
+    } else if (activeNouns.length > 1) {
+      el.spotImg.classList.add('hidden');
+      el.spotRing.classList.add('hidden');
+
+      const frag = document.createDocumentFragment();
+      activeNouns.forEach((n) => {
+        const [l, t, r, b] = n.box;
+
+        const img = document.createElement('img');
+        img.className = 'room-img room-spotlight-img';
+        img.src = room.image;
+        img.alt = '';
+        img.draggable = false;
+        img.style.clipPath = `inset(${t}% ${100 - r}% ${100 - b}% ${l}% round 14px)`;
+        frag.appendChild(img);
+
+        const ring = document.createElement('div');
+        ring.className = 'spotlight-ring';
+        ring.style.left = `${l}%`;
+        ring.style.top = `${t}%`;
+        ring.style.width = `${r - l}%`;
+        ring.style.height = `${b - t}%`;
+        frag.appendChild(ring);
+
+        const tag = document.createElement('div');
+        tag.className = 'multi-spot-tag';
+        tag.style.left = `${(l + r) / 2}%`;
+        tag.style.top = `${Math.max(t, 4)}%`;
+        tag.textContent = `${n.article} ${n.word}`;
+        frag.appendChild(tag);
+      });
+      el.multiSpotLayer.appendChild(frag);
     } else {
       el.spotImg.classList.add('hidden');
       el.spotRing.classList.add('hidden');
     }
 
+    const activeSet = new Set(activeNouns.map((n) => n.id));
     el.overlay.querySelectorAll('.hotspot').forEach((btn) => {
-      btn.classList.toggle('is-focused', btn.dataset.nounId === state.focusedNounId);
+      btn.classList.toggle('is-focused', activeSet.has(btn.dataset.nounId));
     });
   }
 
@@ -695,6 +806,7 @@
     state.quizActive = false;
     state.quizTargetId = null;
     state.focusedNounId = null;
+    state.focusedNounIds = [];
     el.btnQuiz.classList.remove('is-on');
     el.quizBar.classList.add('hidden');
     updateSpotlight();
@@ -756,6 +868,7 @@
 
     state.quizTargetId = picked.noun.id;
     state.focusedNounId = null;
+    state.focusedNounIds = [];
     updateSpotlight();
     el.quizTarget.textContent = `${picked.noun.article} ${picked.noun.word}`;
     el.quizSrsTag.textContent = picked.mastered ? 'SRS: Review (15%)' : 'SRS: Unmastered (85%)';
@@ -789,6 +902,7 @@
       el.quizFeedback.textContent = `Richtig! ${target.english}${autoMasterMsg}`;
       el.quizFeedback.className = 'quiz-feedback is-correct';
       state.focusedNounId = clickedId;
+      state.focusedNounIds = [clickedId];
       updateSpotlight();
       setTimeout(() => {
         if (state.quizActive) pickNextWeightedSrs();
@@ -998,7 +1112,7 @@
       line.dataset.idx = String(idx);
 
       const refNounIds = window.GermanlyStories.getSentenceNounIds(s.de, room);
-      line.dataset.primaryNoun = refNounIds[0] || '';
+      line.dataset.refNouns = JSON.stringify(refNounIds);
 
       const wordsHtml = s.de
         .split(/(\s+)/)
@@ -1047,7 +1161,7 @@
       const recBtn = line.querySelector('.rec-icon-btn');
       const mineBtn = line.querySelector('.play-mine-btn');
 
-      // Clicking the sentence card highlights it, spotlights the referenced room object, and reads it aloud!
+      // Clicking the sentence card highlights it, spotlights ALL referenced room objects, and reads it aloud!
       line.addEventListener('click', (e) => {
         if (e.target.closest('button') || e.target.closest('.s-word')) return;
         const sel = window.getSelection()?.toString().trim() || '';
@@ -1055,7 +1169,7 @@
         stopStoryPlayback();
         el.storySentences.querySelectorAll('.story-line').forEach((l) => l.classList.remove('is-active-line'));
         line.classList.add('is-active-line', 'is-speaking');
-        if (refNounIds.length) spotlightInRoomOnly(refNounIds[0]);
+        if (refNounIds.length) spotlightMultipleInRoom(refNounIds);
         window.GermanlyTTS.speak(s.de, { onEnd: () => line.classList.remove('is-speaking') });
       });
 
@@ -1097,7 +1211,7 @@
         stopStoryPlayback();
         el.storySentences.querySelectorAll('.story-line').forEach((l) => l.classList.remove('is-active-line'));
         line.classList.add('is-active-line', 'is-speaking');
-        if (refNounIds.length) spotlightInRoomOnly(refNounIds[0]);
+        if (refNounIds.length) spotlightMultipleInRoom(refNounIds);
         window.GermanlyTTS.speak(s.de, { onEnd: () => line.classList.remove('is-speaking') });
       });
 
@@ -1128,11 +1242,16 @@
     el.modalStory.classList.remove('hidden');
     el.btnStory.classList.add('is-on');
 
-    // Auto-spotlight the opening sentence's primary object in the live room on the left
+    // Auto-spotlight ALL objects referenced in the opening sentence on the live room!
     const firstLine = el.storySentences.querySelector('.story-line');
     if (firstLine) {
       firstLine.classList.add('is-active-line');
-      if (firstLine.dataset.primaryNoun) spotlightInRoomOnly(firstLine.dataset.primaryNoun);
+      try {
+        const ids = JSON.parse(firstLine.dataset.refNouns || '[]');
+        if (ids.length) spotlightMultipleInRoom(ids);
+      } catch {
+        // ignore
+      }
     }
   }
 
@@ -1169,7 +1288,12 @@
       });
       const activeLine = lines[idx];
       activeLine?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      if (activeLine?.dataset.primaryNoun) spotlightInRoomOnly(activeLine.dataset.primaryNoun);
+      try {
+        const ids = JSON.parse(activeLine?.dataset.refNouns || '[]');
+        if (ids.length) spotlightMultipleInRoom(ids);
+      } catch {
+        // ignore
+      }
       window.GermanlyTTS.speak(story.sentences[idx].de, {
         onEnd: () => {
           idx += 1;
