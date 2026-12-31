@@ -1600,7 +1600,10 @@
     });
   });
   el.btnDownloadPng.addEventListener('click', () => {
-    window.GermanlyPrint.downloadPngPoster(getRoom(), { showLabels: el.printLabels.checked });
+    window.GermanlyPrint.downloadPngPoster(getRoom(), {
+      showLabels: el.printLabels.checked,
+      showLegend: el.printLegend.checked,
+    });
   });
 
   // Voice Settings Modal
