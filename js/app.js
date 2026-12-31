@@ -220,13 +220,107 @@
   function panToObject(noun) {
     const targetX = (noun.x / 100) * IMG_W;
     const targetY = (noun.y / 100) * IMG_H;
-    const sideLabOpen = !el.modalStory.classList.contains('hidden') || !el.modalGrammar.classList.contains('hidden');
-    const drawerOffset = window.innerWidth > 820 ? (sideLabOpen ? 460 : 360) : 0;
-    // Zoom in enough (1.38x) so right-edge objects slide smoothly left of drawer with zero dark gap
+    const openLab = !el.modalStory.classList.contains('hidden')
+      ? el.modalStory
+      : !el.modalGrammar.classList.contains('hidden')
+      ? el.modalGrammar
+      : null;
+
     state.zoom = Math.max(state.zoom, coverZoom() * 1.38);
-    state.panX = (window.innerWidth - drawerOffset) / 2 - targetX * state.zoom;
+
+    if (window.innerWidth > 820) {
+      if (openLab && openLab.classList.contains('dock-left')) {
+        // Drawer is docked on the LEFT -> center object in the RIGHT open area!
+        const leftMargin = 470;
+        state.panX = leftMargin + (window.innerWidth - leftMargin) / 2 - targetX * state.zoom;
+      } else if (openLab && !openLab.dataset.customPos) {
+        // Drawer is docked on the RIGHT -> center object in the LEFT open area!
+        state.panX = (window.innerWidth - 470) / 2 - targetX * state.zoom;
+      } else if (!openLab) {
+        state.panX = (window.innerWidth - 360) / 2 - targetX * state.zoom;
+      } else {
+        state.panX = window.innerWidth / 2 - targetX * state.zoom;
+      }
+    } else {
+      state.panX = window.innerWidth / 2 - targetX * state.zoom;
+    }
+
     state.panY = window.innerHeight / 2 - targetY * state.zoom;
     applyCamera();
+  }
+
+  /* ---------- Smart Auto-Avoid + Draggable Side Boards ---------- */
+  function autoPositionDrawerForNoun(noun) {
+    if (!noun || window.innerWidth <= 820) return;
+    const openLab = !el.modalStory.classList.contains('hidden')
+      ? el.modalStory
+      : !el.modalGrammar.classList.contains('hidden')
+      ? el.modalGrammar
+      : null;
+    if (!openLab || openLab.dataset.customPos === '1') return;
+
+    // If highlighted object is on the RIGHT half of the room, auto-move board to LEFT side!
+    // If on the LEFT half, keep/move board to RIGHT side!
+    openLab.classList.toggle('dock-left', noun.x > 52);
+  }
+
+  function resetDrawerPosition(drawerEl, dockLeft = false) {
+    drawerEl.dataset.customPos = '';
+    drawerEl.style.left = '';
+    drawerEl.style.top = '';
+    drawerEl.style.right = '';
+    drawerEl.style.bottom = '';
+    drawerEl.style.height = '';
+    drawerEl.classList.toggle('dock-left', dockLeft);
+  }
+
+  function initDraggableDrawer(drawerEl) {
+    const header = drawerEl.querySelector('.drag-header');
+    if (!header) return;
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || window.innerWidth <= 820) return;
+      const rect = drawerEl.getBoundingClientRect();
+      dragging = true;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      drawerEl.classList.remove('dock-left');
+      drawerEl.classList.add('is-dragging-drawer');
+      drawerEl.dataset.customPos = '1';
+      drawerEl.style.left = `${rect.left}px`;
+      drawerEl.style.top = `${rect.top}px`;
+      drawerEl.style.right = 'auto';
+      drawerEl.style.bottom = 'auto';
+      drawerEl.style.height = `${rect.height}px`;
+      header.setPointerCapture(e.pointerId);
+    });
+
+    header.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const w = drawerEl.offsetWidth;
+      const h = drawerEl.offsetHeight;
+      const nextLeft = Math.max(10, Math.min(window.innerWidth - w - 10, e.clientX - offsetX));
+      const nextTop = Math.max(58, Math.min(window.innerHeight - Math.min(h, 140) - 10, e.clientY - offsetY));
+      drawerEl.style.left = `${nextLeft}px`;
+      drawerEl.style.top = `${nextTop}px`;
+    });
+
+    function stopDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      drawerEl.classList.remove('is-dragging-drawer');
+      try {
+        header.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
+
+    header.addEventListener('pointerup', stopDrag);
+    header.addEventListener('pointercancel', stopDrag);
   }
 
   /* ---------- Visual Thumbnail Room Picker Popover ---------- */
@@ -423,6 +517,7 @@
     const noun = getRoom().nouns.find((n) => n.id === nounId);
     if (!noun) return;
     state.focusedNounId = nounId;
+    autoPositionDrawerForNoun(noun);
     panToObject(noun);
     updateSpotlight();
   }
@@ -1044,6 +1139,7 @@
     window.GermanlyRecorder?.clear();
     el.modalStory.classList.add('hidden');
     el.btnStory.classList.remove('is-on');
+    resetDrawerPosition(el.modalStory, false);
     if (!keepFocus) clearFocus();
   }
 
@@ -1120,6 +1216,7 @@
     window.GermanlyRecorder?.clear();
     el.modalGrammar.classList.add('hidden');
     el.btnGrammar.classList.remove('is-on');
+    resetDrawerPosition(el.modalGrammar, false);
     if (!keepFocus) clearFocus();
   }
 
@@ -1207,12 +1304,13 @@
       items.forEach((a, idx) => {
         const card = document.createElement('div');
         card.className = `g-card${idx === 0 ? ' is-active-card' : ''}`;
+        const highlightedDe = window.GermanlyGrammar.highlightAdjAdv(a.de, a.adj, a.adv);
         card.innerHTML = `
           <div class="g-card-top">
             <div class="g-badges">
               <span class="g-pill">${a.phrase}</span>
-              <span class="g-pill-soft">${a.adj} ↔ ${a.opp} (${a.enPair})</span>
-              ${state.showUrdu ? `<span class="g-pill-soft">${a.urPair}</span>` : ''}
+              <span class="g-pill-adj">Adj: ${a.adj} ↔ ${a.opp}</span>
+              ${a.adv ? `<span class="g-pill-adv">Adv: ${a.adv} (${a.advEn})</span>` : ''}
             </div>
             <div class="sentence-actions">
               <button type="button" class="g-spotlight-btn">Spotlight &rarr;</button>
@@ -1221,9 +1319,9 @@
               </button>
             </div>
           </div>
-          <p class="g-de">${a.de}</p>
+          <p class="g-de">${highlightedDe}</p>
           <p class="g-en">${a.en}</p>
-          ${state.showUrdu ? `<p class="g-ur">${a.ur}</p>` : ''}
+          ${state.showUrdu ? `<p class="g-ur">${a.ur}${a.advUr ? ` · (${a.adv} = ${a.advUr})` : ''}</p>` : ''}
         `;
         card.addEventListener('click', (e) => {
           if (e.target.closest('button')) return;
@@ -1579,6 +1677,23 @@
     } else if (e.key.toLowerCase() === 'g' && !state.quizActive) {
       openGrammarModal('spatial');
     }
+  });
+
+  initDraggableDrawer(el.modalStory);
+  initDraggableDrawer(el.modalGrammar);
+
+  document.querySelectorAll('[data-flip-drawer]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const drawer = document.getElementById(btn.dataset.flipDrawer);
+      if (!drawer) return;
+      const nextLeft = !drawer.classList.contains('dock-left');
+      resetDrawerPosition(drawer, nextLeft);
+      if (state.focusedNounId) {
+        const noun = getRoom().nouns.find((n) => n.id === state.focusedNounId);
+        if (noun) panToObject(noun);
+      }
+    });
   });
 
   if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
