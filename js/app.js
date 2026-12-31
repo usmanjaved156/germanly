@@ -4,6 +4,7 @@
 (function () {
   const PROGRESS_KEY = 'germanly_palace_mastered_v3';
   const SRS_KEY = 'germanly_palace_srs_v3';
+  const GRAMMAR_XP_KEY = 'germanly_grammar_xp_v1';
   const IMG_W = 1920;
   const IMG_H = 1080;
 
@@ -23,6 +24,10 @@
     quizStreak: 0,
     storyPlaying: false,
     storyShowAllTrans: false,
+    grammarTab: 'spatial',
+    grammarXp: Number(localStorage.getItem(GRAMMAR_XP_KEY) || 0),
+    drillList: [],
+    drillIdx: 0,
     mastered: loadSet(PROGRESS_KEY),
     srsStats: loadJson(SRS_KEY, {}),
   };
@@ -77,6 +82,7 @@
     searchResults: document.getElementById('search-results'),
 
     btnStory: document.getElementById('btn-story'),
+    btnGrammar: document.getElementById('btn-grammar'),
     btnLabels: document.getElementById('btn-labels'),
     btnQuiz: document.getElementById('btn-quiz'),
     btnAudioSettings: document.getElementById('btn-audio-settings'),
@@ -109,6 +115,13 @@
     wpMeaning: document.getElementById('wp-meaning'),
     wpPlural: document.getElementById('wp-plural'),
     wpSpotlight: document.getElementById('wp-spotlight'),
+
+    modalGrammar: document.getElementById('modal-grammar'),
+    grammarTitle: document.getElementById('grammar-title'),
+    grammarTabs: document.querySelectorAll('[data-gtab]'),
+    grammarXp: document.getElementById('grammar-xp'),
+    grammarCheat: document.getElementById('grammar-cheat'),
+    grammarContent: document.getElementById('grammar-content'),
     quizReplay: document.getElementById('quiz-replay'),
     quizSrsTag: document.getElementById('quiz-srs-tag'),
     quizFeedback: document.getElementById('quiz-feedback'),
@@ -1010,6 +1023,190 @@
     { passive: false }
   );
 
+  /* ---------- Phase 3: Spatial Grammar & Cases Lab Controller ---------- */
+  function openGrammarModal(tabName = 'spatial') {
+    window.GermanlyRecorder?.clear();
+    state.grammarTab = tabName;
+    const room = getRoom();
+    el.grammarTitle.textContent = `Spatial Grammar · ${room.shortTitle}`;
+    el.grammarXp.textContent = `XP: ${state.grammarXp}`;
+    state.drillList = window.GermanlyGrammar.buildGrammarDrills(room);
+    state.drillIdx = 0;
+
+    el.grammarTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.gtab === tabName));
+    renderGrammarTab();
+    el.modalGrammar.classList.remove('hidden');
+  }
+
+  function closeGrammarModal() {
+    window.GermanlyRecorder?.clear();
+    el.modalGrammar.classList.add('hidden');
+  }
+
+  function renderGrammarTab() {
+    const room = getRoom();
+    el.grammarContent.innerHTML = '';
+    el.grammarCheat.classList.toggle('hidden', state.grammarTab === 'drill');
+
+    if (state.grammarTab === 'spatial') {
+      const items = window.GermanlyGrammar.getSpatialItems(room);
+      items.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'g-card';
+        card.innerHTML = `
+          <div class="g-card-top">
+            <div class="g-badges">
+              <span class="g-pill">${item.prep} + ${item.caseName}</span>
+              <span class="g-pill-soft">Verb: ${item.verb}</span>
+              <span class="g-pill-soft">${item.shift}</span>
+            </div>
+            <div class="sentence-actions">
+              <button type="button" class="g-spotlight-btn">Spotlight &rarr;</button>
+              <button type="button" class="sentence-play" title="Listen in German">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+              <button type="button" class="rec-icon-btn" title="Record sentence (temporary)"><span class="rec-shape"></span></button>
+              <button type="button" class="play-mine-btn hidden" title="Play your recording">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="g-de">${item.de}</p>
+          <p class="g-en">${item.en}</p>
+          ${state.showUrdu ? `<p class="g-ur">${item.ur}</p>` : ''}
+        `;
+
+        card.querySelector('.g-spotlight-btn').addEventListener('click', () => {
+          closeGrammarModal();
+          focusNoun(item.nounId);
+        });
+        card.querySelector('.sentence-play').addEventListener('click', () => window.GermanlyTTS.speak(item.de));
+        const recBtn = card.querySelector('.rec-icon-btn');
+        const mineBtn = card.querySelector('.play-mine-btn');
+        recBtn.addEventListener('click', async () => {
+          if (window.GermanlyRecorder.isRecording()) {
+            window.GermanlyRecorder.stop();
+            return;
+          }
+          el.grammarContent.querySelectorAll('.play-mine-btn').forEach((b) => b.classList.add('hidden'));
+          el.grammarContent.querySelectorAll('.rec-icon-btn').forEach((b) => b.classList.remove('is-recording'));
+          const ok = await window.GermanlyRecorder.start(`gram:${room.id}:${idx}`, {
+            onStop: () => {
+              recBtn.classList.remove('is-recording');
+              mineBtn.classList.remove('hidden');
+            },
+          });
+          if (ok) recBtn.classList.add('is-recording');
+        });
+        mineBtn.addEventListener('click', () => window.GermanlyRecorder.playMine());
+        el.grammarContent.appendChild(card);
+      });
+      return;
+    }
+
+    if (state.grammarTab === 'adjectives') {
+      const items = window.GermanlyGrammar.getAdjectiveItems(room);
+      items.forEach((a) => {
+        const card = document.createElement('div');
+        card.className = 'g-card';
+        card.innerHTML = `
+          <div class="g-card-top">
+            <div class="g-badges">
+              <span class="g-pill">${a.phrase}</span>
+              <span class="g-pill-soft">${a.adj} ↔ ${a.opp} (${a.enPair})</span>
+              ${state.showUrdu ? `<span class="g-pill-soft">${a.urPair}</span>` : ''}
+            </div>
+            <div class="sentence-actions">
+              <button type="button" class="g-spotlight-btn">Spotlight &rarr;</button>
+              <button type="button" class="sentence-play" title="Listen in German">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="g-de">${a.de}</p>
+          <p class="g-en">${a.en}</p>
+          ${state.showUrdu ? `<p class="g-ur">${a.ur}</p>` : ''}
+        `;
+        card.querySelector('.g-spotlight-btn').addEventListener('click', () => {
+          closeGrammarModal();
+          focusNoun(a.nounId);
+        });
+        card.querySelector('.sentence-play').addEventListener('click', () => window.GermanlyTTS.speak(a.de));
+        el.grammarContent.appendChild(card);
+      });
+      return;
+    }
+
+    // Tab 3: Interactive Fill-in-the-Blank Grammar Drill
+    const drill = state.drillList[state.drillIdx];
+    if (!drill) {
+      el.grammarContent.innerHTML = `<div class="drill-card"><p class="drill-prompt">All drills completed for this room!</p><button id="btn-drill-restart" class="btn-save" type="button">Practice Again</button></div>`;
+      document.getElementById('btn-drill-restart')?.addEventListener('click', () => {
+        state.drillIdx = 0;
+        renderGrammarTab();
+      });
+      return;
+    }
+
+    const box = document.createElement('div');
+    box.className = 'drill-card';
+    box.innerHTML = `
+      <div class="g-card-top">
+        <div class="g-badges">
+          <span class="g-pill">${drill.type}</span>
+          <span class="g-pill-soft">Question ${state.drillIdx + 1} / ${state.drillList.length}</span>
+        </div>
+        <button type="button" class="sentence-play" title="Hear hint">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+      <p class="drill-prompt">${drill.prompt}</p>
+      <p class="g-en">${drill.en}${state.showUrdu ? ` · <em>${drill.ur}</em>` : ''}</p>
+      <div class="drill-options">
+        ${drill.options.map((o) => `<button type="button" class="drill-opt" data-opt="${o}">${o}</button>`).join('')}
+      </div>
+      <div class="drill-rule hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-save drill-next hidden">Next Question &rarr;</button>
+      </div>
+    `;
+
+    const ruleEl = box.querySelector('.drill-rule');
+    const nextBtn = box.querySelector('.drill-next');
+    box.querySelector('.sentence-play').addEventListener('click', () => window.GermanlyTTS.speak(drill.fullDe));
+
+    box.querySelectorAll('.drill-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!nextBtn.classList.contains('hidden')) return;
+        const chosen = btn.dataset.opt;
+        const isCorrect = chosen === drill.answer;
+        btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+        if (!isCorrect) {
+          box.querySelector(`[data-opt="${drill.answer}"]`)?.classList.add('is-correct');
+        } else {
+          state.grammarXp += 10;
+          try {
+            localStorage.setItem(GRAMMAR_XP_KEY, String(state.grammarXp));
+          } catch {
+            // Ignore
+          }
+          el.grammarXp.textContent = `XP: ${state.grammarXp}`;
+        }
+        ruleEl.innerHTML = `<strong>${isCorrect ? 'Richtig! (+10 XP)' : 'Not quite!'}</strong> ${drill.rule}<br/><em>${drill.fullDe}</em>`;
+        ruleEl.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+        window.GermanlyTTS.speak(drill.fullDe);
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      state.drillIdx = (state.drillIdx + 1) % state.drillList.length;
+      renderGrammarTab();
+    });
+
+    el.grammarContent.appendChild(box);
+  }
+
   /* ---------- Event Wiring ---------- */
   el.genderTabs.forEach((tab) =>
     tab.addEventListener('click', () => {
@@ -1037,6 +1234,14 @@
   });
 
   el.btnStory.addEventListener('click', openStoryModal);
+  el.btnGrammar.addEventListener('click', () => openGrammarModal('spatial'));
+  el.grammarTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.grammarTab = tab.dataset.gtab;
+      el.grammarTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+      renderGrammarTab();
+    });
+  });
   el.btnStoryPlay.addEventListener('click', playFullStory);
   el.btnStoryAllTrans.addEventListener('click', () => {
     state.storyShowAllTrans = !state.storyShowAllTrans;
@@ -1216,6 +1421,7 @@
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.closeModal === 'modal-story') closeStoryModal();
+      else if (btn.dataset.closeModal === 'modal-grammar') closeGrammarModal();
       else document.getElementById(btn.dataset.closeModal)?.classList.add('hidden');
     });
   });
@@ -1224,6 +1430,7 @@
     bd.addEventListener('click', (e) => {
       if (e.target === bd) {
         if (bd.id === 'modal-story') closeStoryModal();
+        else if (bd.id === 'modal-grammar') closeGrammarModal();
         else bd.classList.add('hidden');
       }
     });
@@ -1234,6 +1441,7 @@
     if (e.key === 'Escape') {
       toggleRoomPopover(false);
       closeStoryModal();
+      closeGrammarModal();
       el.modalPrint.classList.add('hidden');
       el.modalAudio.classList.add('hidden');
       if (state.focusedNounId) clearFocus();
@@ -1247,6 +1455,8 @@
       el.btnQuiz.click();
     } else if (e.key.toLowerCase() === 's' && !state.quizActive) {
       openStoryModal();
+    } else if (e.key.toLowerCase() === 'g' && !state.quizActive) {
+      openGrammarModal('spatial');
     }
   });
 
