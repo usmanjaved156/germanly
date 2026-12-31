@@ -7,7 +7,7 @@ window.GermanlyRooms = {
   'der-room': {
     id: 'der-room',
     gender: 'der',
-    image: 'assets/scenes/der-room.jpg',
+    image: 'assets/scenes/der-room.webp',
     badge: 'DER · Masculine (Blue World)',
     title: 'Der König im Wohnzimmer',
     subtitle: '26 real-world masculine (der) objects in one sunlit living room & balcony.',
@@ -252,7 +252,7 @@ window.GermanlyRooms = {
   'die-room': {
     id: 'die-room',
     gender: 'die',
-    image: 'assets/scenes/die-room.jpg',
+    image: 'assets/scenes/die-room.webp',
     badge: 'DIE · Feminine (Rose World)',
     title: 'Die Königin im Café',
     subtitle: '22 real-world feminine (die) objects in one warm golden-hour European café.',
@@ -461,7 +461,7 @@ window.GermanlyRooms = {
   'das-room': {
     id: 'das-room',
     gender: 'das',
-    image: 'assets/scenes/das-room.jpg',
+    image: 'assets/scenes/das-room.webp',
     badge: 'DAS · Neuter (Emerald World)',
     title: 'Das Kind im Studio',
     subtitle: '20 real-world neuter (das) objects in one sunlit Scandinavian studio bedroom.',

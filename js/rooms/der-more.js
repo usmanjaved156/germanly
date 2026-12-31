@@ -11,7 +11,7 @@
     gender: 'der',
     title: 'Gourmet Deli & Grocery Counter',
     shortTitle: 'Gourmet Deli',
-    image: 'assets/scenes/der-04.jpg',
+    image: 'assets/scenes/der-04.webp',
     nouns: [
       ['keks', 'Keks', 'die Kekse', 'Cookie', 'Biscuit', 8.0, 62.5, [1.8, 56.5, 14.5, 67.5], 'Der Keks passt perfekt zum Kaffee.', 'The cookie goes perfectly with coffee.'],
       ['pfirsich', 'Pfirsich', 'die Pfirsiche', 'Peach', 'Aaroo', 14.2, 50.5, [8.2, 43.0, 20.5, 59.5], 'Der reife Pfirsich liegt im Korb.', 'The ripe peach lies in the basket.'],
@@ -46,7 +46,7 @@
     gender: 'der',
     title: 'Alpine Valley & Coastal Park',
     shortTitle: 'Alpine Park',
-    image: 'assets/scenes/der-06.jpg',
+    image: 'assets/scenes/der-06.webp',
     nouns: [
       ['stamm', 'Stamm', 'die Stämme', 'Tree trunk', 'Tana', 6.5, 48.0, [0.0, 18.0, 14.5, 78.0], 'Der dicke Stamm steht links im Bild.', 'The thick trunk stands on the left.'],
       ['ast', 'Ast', 'die Äste', 'Branch', 'Shaakh', 10.5, 76.5, [0.0, 68.0, 21.0, 86.0], 'Der bemooste Ast liegt auf der Wiese.', 'The mossy branch lies on the meadow.'],
@@ -80,7 +80,7 @@
     gender: 'der',
     title: 'Wildlife Sanctuary & Zoo',
     shortTitle: 'Wildlife Park',
-    image: 'assets/scenes/der-07.jpg',
+    image: 'assets/scenes/der-07.webp',
     nouns: [
       ['baer', 'Bär', 'die Bären', 'Bear', 'Bhaaloo', 9.2, 38.0, [5.2, 32.5, 13.5, 44.0], 'Der große Braunbär steht links im Wald.', 'The big brown bear stands in the left forest.'],
       ['wolf', 'Wolf', 'die Wölfe', 'Wolf', 'Bheriya', 15.5, 44.5, [11.5, 38.5, 19.5, 51.2], 'Der graue Wolf schaut aufmerksam herüber.', 'The gray wolf looks over attentively.'],
@@ -116,7 +116,7 @@
     gender: 'der',
     title: 'Men’s Boutique & Spa Dressing Room',
     shortTitle: 'Boutique & Spa',
-    image: 'assets/scenes/der-08.jpg',
+    image: 'assets/scenes/der-08.webp',
     nouns: [
       ['reissverschluss', 'Reißverschluss', 'die Reißverschlüsse', 'Zipper', 'Zip', 9.5, 72.0, [0.0, 37.0, 20.5, 100.0], 'Der goldene Reißverschluss glänzt an der Jacke.', 'The gold zipper shines on the jacket.'],
       ['anzug', 'Anzug', 'die Anzüge', 'Suit', 'Suit', 14.8, 35.0, [8.8, 19.0, 21.0, 52.0], 'Der dunkelblaue Anzug sitzt tadellos.', 'The navy suit fits impeccably.'],
@@ -150,7 +150,7 @@
     gender: 'der',
     title: 'Train Station & City Plaza',
     shortTitle: 'Train Station',
-    image: 'assets/scenes/der-03.jpg',
+    image: 'assets/scenes/der-03.webp',
     nouns: [
       ['tunnel', 'Tunnel', 'die Tunnel', 'Tunnel', 'Surang', 15.2, 34.0, [8.5, 24.5, 21.8, 42.5], 'Der steinerne Tunnel führt durch den Hügel.', 'The stone tunnel leads through the hill.'],
       ['zug', 'Zug', 'die Züge', 'Train', 'Train', 29.5, 38.0, [15.5, 32.5, 44.5, 45.0], 'Der schnelle Zug fährt am Bahnhof ein.', 'The fast train pulls into the station.'],
@@ -184,7 +184,7 @@
     gender: 'der',
     title: 'Modern Tech Office & Studio',
     shortTitle: 'Tech Office',
-    image: 'assets/scenes/der-office.jpg',
+    image: 'assets/scenes/der-office.webp',
     nouns: [
       ['lautsprecher', 'Lautsprecher', 'die Lautsprecher', 'Speaker', 'Speaker', 5.0, 77.0, [1.5, 68.5, 8.2, 85.5], 'Der schwarze Lautsprecher hat klaren Klang.', 'The black speaker has clear sound.'],
       ['bildschirm', 'Bildschirm', 'die Bildschirme', 'Monitor / Screen', 'Screen', 19.5, 62.5, [7.8, 48.2, 31.2, 80.5], 'Der breite Bildschirm ist gestochen scharf.', 'The wide monitor is razor sharp.'],
@@ -219,7 +219,7 @@
     gender: 'der',
     title: 'Family Living Lounge & Guests',
     shortTitle: 'Family Lounge',
-    image: 'assets/scenes/der-09.jpg',
+    image: 'assets/scenes/der-09.webp',
     nouns: [
       ['polizist', 'Polizist', 'die Polizisten', 'Police officer', 'Police wala', 14.0, 56.5, [10.0, 35.5, 18.2, 79.0], 'Der freundliche Polizist steht im Flur.', 'The friendly police officer stands in the hall.'],
       ['flur', 'Flur', 'die Flure', 'Hallway', 'Raahdaari', 14.0, 29.0, [8.0, 22.0, 21.0, 68.0], 'Der helle Flur führt ins Wohnzimmer.', 'The bright hallway leads to the living room.'],

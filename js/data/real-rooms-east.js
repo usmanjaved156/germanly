@@ -56,7 +56,7 @@
     {
       westLabel: 'West: Living & Balcony',
       eastLabel: 'East: Kitchen & Study',
-      eastImage: 'assets/scenes/der-room-2.jpg',
+      eastImage: 'assets/scenes/der-room-2.webp',
       palaceTitle: 'Der König: Grand Palace (53 Objects)',
     },
     [
@@ -96,7 +96,7 @@
     {
       westLabel: 'West: Sunlit Café',
       eastLabel: 'East: Lounge & Boutique',
-      eastImage: 'assets/scenes/die-room-2.jpg',
+      eastImage: 'assets/scenes/die-room-2.webp',
       palaceTitle: 'Die Königin: Grand Palace (50 Objects)',
     },
     [
@@ -137,7 +137,7 @@
     {
       westLabel: 'West: Studio & Bedroom',
       eastLabel: 'East: Kitchen & Countryside',
-      eastImage: 'assets/scenes/das-room-2.jpg',
+      eastImage: 'assets/scenes/das-room-2.webp',
       palaceTitle: 'Das Kind: Grand Palace (50 Objects)',
     },
     [

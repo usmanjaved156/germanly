@@ -540,13 +540,23 @@
 
     if (noun) {
       const [l, t, r, b] = noun.box;
-      el.spotImg.style.clipPath = `inset(${t}% ${100 - r}% ${100 - b}% ${l}% round 14px)`;
+      const cx = (l + r) / 2;
+      const cy = (t + b) / 2;
+      const rx = Math.max((r - l) * 0.62, 3.8);
+      const ry = Math.max((b - t) * 0.62, 4.5);
+      const grad = `radial-gradient(ellipse ${rx}% ${ry}% at ${cx}% ${cy}%, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%)`;
+
+      el.spotImg.style.clipPath = 'none';
+      el.spotImg.style.webkitMaskImage = grad;
+      el.spotImg.style.maskImage = grad;
       el.spotImg.classList.remove('hidden');
 
-      el.spotRing.style.left = `${l}%`;
-      el.spotRing.style.top = `${t}%`;
-      el.spotRing.style.width = `${r - l}%`;
-      el.spotRing.style.height = `${b - t}%`;
+      const ringW = Math.max(r - l, 5.5) * 1.06;
+      const ringH = Math.max(b - t, 6.5) * 1.06;
+      el.spotRing.style.left = `${cx - ringW / 2}%`;
+      el.spotRing.style.top = `${cy - ringH / 2}%`;
+      el.spotRing.style.width = `${ringW}%`;
+      el.spotRing.style.height = `${ringH}%`;
       el.spotRing.classList.remove('hidden');
     } else {
       el.spotImg.classList.add('hidden');

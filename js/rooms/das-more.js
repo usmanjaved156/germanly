@@ -10,7 +10,7 @@
     gender: 'das',
     title: 'Waterfront City & Transport Plaza',
     shortTitle: 'Waterfront Plaza',
-    image: 'assets/scenes/das-03.jpg',
+    image: 'assets/scenes/das-03.webp',
     nouns: [
       ['parkhaus', 'Parkhaus', 'die Parkhäuser', 'Parking garage', 'Parking building', 4.8, 42.0, [0.0, 20.0, 10.5, 64.5], 'Das Parkhaus links hat fünf Etagen.', 'The parking garage on the left has five floors.'],
       ['kaufhaus', 'Kaufhaus', 'die Kaufhäuser', 'Department store', 'Shopping mall', 18.0, 46.0, [10.0, 25.5, 26.5, 64.0], 'Das große Kaufhaus hat helle Schaufenster.', 'The department store has bright windows.'],
@@ -44,7 +44,7 @@
     gender: 'das',
     title: 'Study, Hobby Workshop & Play Corner',
     shortTitle: 'Study & Workshop',
-    image: 'assets/scenes/das-04.jpg',
+    image: 'assets/scenes/das-04.webp',
     nouns: [
       ['fernsehen', 'Fernsehen', 'die Fernsehen', 'Television', 'TV', 7.0, 21.5, [0.0, 8.5, 14.5, 34.8], 'Das Fernsehen zeigt eine grüne Berglandschaft.', 'The TV shows a green mountain landscape.'],
       ['feuer', 'Feuer', 'die Feuer', 'Fireplace fire', 'Aag', 6.5, 56.0, [0.0, 43.5, 13.5, 68.5], 'Das warme Feuer brennt im Kamin.', 'The warm fire burns in the fireplace.'],
@@ -76,7 +76,7 @@
     gender: 'das',
     title: 'Wildlife Farm & Coastal Valley',
     shortTitle: 'Wildlife Valley',
-    image: 'assets/scenes/das-05.jpg',
+    image: 'assets/scenes/das-05.webp',
     nouns: [
       ['eichhoernchen', 'Eichhörnchen', 'die Eichhörnchen', 'Red squirrel', 'Gilehri', 16.5, 20.5, [11.0, 11.5, 21.8, 28.5], 'Das rote Eichhörnchen sitzt auf dem Ast.', 'The red squirrel sits on the branch.'],
       ['nest', 'Nest', 'die Nester', 'Bird nest', 'Ghonsla', 30.2, 15.5, [26.2, 10.5, 34.5, 20.5], 'Das runde Nest liegt sicher im Baum.', 'The round nest sits safely in the tree.'],
@@ -106,7 +106,7 @@
     gender: 'das',
     title: 'European Bistro & Gourmet Buffet',
     shortTitle: 'Bistro Buffet',
-    image: 'assets/scenes/das-06.jpg',
+    image: 'assets/scenes/das-06.webp',
     nouns: [
       ['restaurant', 'Restaurant', 'die Restaurants', 'European bistro', 'Restaurant', 45.0, 24.0, [20.0, 5.0, 75.0, 40.0], 'Das gemütliche Restaurant hat rote Bänke.', 'The cozy restaurant has red booths.'],
       ['fruehstueck', 'Frühstück', 'die Frühstücke', 'Breakfast spread', 'Naashta', 10.5, 62.0, [1.0, 52.5, 19.5, 72.5], 'Links steht ein reichhaltiges Frühstück bereit.', 'A rich breakfast spread stands ready on the left.'],

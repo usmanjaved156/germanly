@@ -130,18 +130,18 @@ body {
 
 .room-spotlight-img {
   z-index: 2;
-  filter: saturate(1.12) contrast(1.04);
-  transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: saturate(1.16) contrast(1.05);
+  transition: opacity 0.28s ease;
 }
 
 .spotlight-ring {
   position: absolute;
   z-index: 3;
-  border-radius: 16px;
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
   box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 36px 4px var(--accent-glow);
+    0 0 28px 6px var(--accent-glow),
+    inset 0 0 18px 2px rgba(255, 255, 255, 0.14);
   pointer-events: none;
   transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -247,7 +247,18 @@ body {
 }
 
 .fullscreen-stage.has-focus .hotspot:not(.is-focused) {
-  opacity: 0.18;
+  opacity: 0.16;
+}
+
+/* Auto-hide the focused dot so small items underneath stay 100% uncovered & clear */
+.fullscreen-stage.has-focus .hotspot.is-focused .hotspot-dot {
+  opacity: 0;
+  transform: scale(0.35);
+}
+
+.fullscreen-stage.has-focus .hotspot.is-focused .hotspot-dot::after {
+  animation: none;
+  opacity: 0;
 }
 
 .fullscreen-stage.has-focus .hotspot.is-focused .hotspot-pill {

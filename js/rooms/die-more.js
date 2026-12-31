@@ -10,7 +10,7 @@
     gender: 'die',
     title: 'European City Square & Boulevard',
     shortTitle: 'City Boulevard',
-    image: 'assets/scenes/die-03.jpg',
+    image: 'assets/scenes/die-03.webp',
     nouns: [
       ['kirche', 'Kirche', 'die Kirchen', 'Church', 'Church', 20.2, 16.0, [16.5, 4.5, 24.0, 27.0], 'Die alte Kirche hat einen hohen Turm.', 'The old church has a tall steeple.'],
       ['bank', 'Bank', 'die Banken', 'Bank building', 'Bank', 11.5, 48.0, [0.0, 24.0, 23.8, 69.0], 'Die klassische Bank steht links am Platz.', 'The classic bank stands on the left.'],
@@ -43,7 +43,7 @@
     gender: 'die',
     title: 'Bathroom, Laundry & Dressing Nook',
     shortTitle: 'Bath & Laundry',
-    image: 'assets/scenes/die-04.jpg',
+    image: 'assets/scenes/die-04.webp',
     nouns: [
       ['treppe', 'Treppe', 'die Treppen', 'Wooden stairs', 'Seerhiyan', 12.5, 42.0, [7.2, 16.0, 18.0, 68.0], 'Die Holztreppe führt ins obere Stockwerk.', 'The wooden stairs lead to the upper floor.'],
       ['klingel', 'Klingel', 'die Klingeln', 'Doorbell', 'Ghanti', 3.4, 52.8, [2.0, 50.2, 4.8, 55.5], 'Die Messingklingel sitzt neben der Tür.', 'The brass doorbell sits beside the door.'],
@@ -74,7 +74,7 @@
     gender: 'die',
     title: 'Coastal Meadow & Nature Reserve',
     shortTitle: 'Nature Reserve',
-    image: 'assets/scenes/die-05.jpg',
+    image: 'assets/scenes/die-05.webp',
     nouns: [
       ['taube', 'Taube', 'die Tauben', 'White dove', 'Kabootar', 34.5, 13.0, [31.0, 6.8, 38.0, 19.5], 'Die weiße Taube sitzt hoch auf dem Ast.', 'The white dove sits high on the branch.'],
       ['eule', 'Eule', 'die Eulen', 'Owl', 'Ulloo', 21.0, 34.0, [18.2, 26.5, 24.0, 42.5], 'Die Eule blickt ruhig aus dem Baum.', 'The owl gazes calmly from the tree.'],
@@ -105,7 +105,7 @@
     gender: 'die',
     title: 'Artisan Bakery & Market Counter',
     shortTitle: 'Bakery & Market',
-    image: 'assets/scenes/die-06.jpg',
+    image: 'assets/scenes/die-06.webp',
     nouns: [
       ['baeckerei', 'Bäckerei', 'die Bäckereien', 'Artisan bakery', 'Bakery', 22.0, 28.0, [0.0, 4.0, 46.0, 46.0], 'In der Bäckerei duftet es nach frischem Brot.', 'In the bakery it smells of fresh bread.'],
       ['wurst', 'Wurst', 'die Würste', 'Grilled sausages', 'Sausage', 14.0, 58.5, [5.5, 52.5, 22.5, 65.5], 'Die gegrillten Würste liegen warm auf dem Teller.', 'The grilled sausages lie warm on the plate.'],
@@ -140,7 +140,7 @@
     gender: 'die',
     title: 'Cultural Academy & Family Hall',
     shortTitle: 'Academy Hall',
-    image: 'assets/scenes/die-07.jpg',
+    image: 'assets/scenes/die-07.webp',
     nouns: [
       ['ausstellung', 'Ausstellung', 'die Ausstellungen', 'Art gallery exhibition', 'Numaish', 7.5, 48.0, [0.0, 32.0, 16.0, 62.0], 'Links sieht man eine ruhige Kunstausstellung.', 'On the left is a calm art exhibition.'],
       ['tafel', 'Tafel', 'die Tafeln', 'Chalkboard', 'Board', 25.8, 48.5, [21.5, 35.0, 30.2, 62.5], 'Die grüne Tafel hängt gut sichtbar an der Wand.', 'The green chalkboard hangs clearly on the wall.'],
